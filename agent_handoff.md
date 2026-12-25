@@ -33,6 +33,15 @@ A shared log of changes made in this repo, so the next teammate or agent can cat
 
 ## Entries
 
+### 2026-12-25: Step-by-step guide for finishing the deploy (for PlaidMod)
+- **Who:** Iarush · P2
+- **Branch:** main
+- **What changed:** New guide, `docs/plaidmod-finish-and-deploy.md`: apply the pending migrations, seed, load the boundaries and the whole county, turn on housekeeping, and check the result.
+- **Files:** `docs/plaidmod-finish-and-deploy.md`
+- **Contract changes:** None
+- **Checked:** The three seed `--check` commands and all four boundary dry runs pass on freshly downloaded files. Production `/api/lookup`: City Hall and 10707 Mason Rd return `hcad`, 200 Lee Dr returns `census`, 8060 Spencer Hwy returns `not_found`. The SQL, `--apply` commands and whole-county load were not run (no keys).
+- **Open issues / next:** (1) **Likely cause of the ingest failures since Nov 3**, which the entry below calls unconfirmed: all 6 shards contain sources on adapters the database doesn't allow until the pending migrations are applied (`utilitytaxservice` is in every shard), and all 6 fail. Still needs the Vercel logs to confirm. (2) `housekeeping.yml` is invalid YAML (the `: ` in the unquoted `run:` line), so it has never run; the fix is part 5 of the guide, not made here because it starts daily deletions. (3) HCAD code `012` still isn't mapped to HISD (part 4). (4) After the packed load, empty the legacy HCAD tables with `truncate`, not `drop`: `/api/lookup` still calls `lookup_hcad_parcel`.
+
 ### 2026-12-25: Next.js 16.4.5, and the coverage work pushed to main
 - **Who:** Iarush · P2
 - **Branch:** main
