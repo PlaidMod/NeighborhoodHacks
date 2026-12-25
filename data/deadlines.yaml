@@ -1,0 +1,14 @@
+# Yearly deadlines for the `deadlines` table, entered by hand from official sources (tech plan, "Official sources
+# that are not agenda sites"). Load with `npm run seed:deadlines -- --apply`, after `npm run seed:bodies`.
+# Add next year's row each January, after checking the rule again.
+
+# HCAD protest deadline: the later of May 15 or 30 days after the notice of appraised value is delivered
+# (Tax Code 41.44(a)(1); a mailed notice counts as delivered when it's mailed, 1.07(c)). The Comptroller's calendar
+# (https://comptroller.texas.gov/taxes/property-tax/calendars/deadlines.php) and HCAD
+# (https://hcad.org/about/latest-updates/) both say May 15. All checked 2026-12-22.
+# May 15, 2027 is a Saturday, so filing on Monday, May 17 still counts (Tax Code 1.06). The row keeps the date in the
+# law, because HCAD hasn't posted a 2027 date and the earlier one is safer in a reminder.
+- body_id: hcad
+  type: protest
+  date: 2027-05-15
+  source_url: https://statutes.capitol.texas.gov/Docs/TX/htm/TX.41.htm#41.44

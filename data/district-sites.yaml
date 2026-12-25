@@ -1678,3 +1678,27 @@
   no_agendas_online:
     reason: "The Comptroller's self-reported page (bamunitax.com/DistrictDetail/442, a tax collector) returns HTTP 503 (retried); the survey found no other site, and a web search for \"Harris County MUD 473 agenda\" found only other districts' pages."
     checked_on: '2026-10-29'
+- id: hc_esd_19
+  website: https://hcesd19.org/
+  checked_on: '2026-12-22'
+  no_agendas_online:
+    reason: "hcesd19.org (names the district and its board) has only home, about, services, board and contact pages; none lists meetings, agendas or notices, and its public page list and media library hold none either. Web searches for \"Harris County Emergency Services District No. 19 agenda\" and \"HCESD 19 meeting notice\" found only other districts' pages."
+    checked_on: '2026-12-22'
+- id: hcmud_460
+  website: https://www.sklawdistrictdata.org/harris-county/harris-county-municipal-utility-district-no-460/
+  checked_on: '2026-12-22'
+- id: hcwcid_fondren_road
+  website: https://www.sklawdistrictdata.org/harris-county/harris-county-water-control-and-improvement-district-fondren-road/
+  checked_on: '2026-12-22'
+- id: hcmud_404
+  website: https://www.sklawdistrictdata.org/harris-county/harris-county-municipal-utility-district-no-404/
+  checked_on: '2026-12-22'
+- id: hcmud_552
+  website: https://www.sklawdistrictdata.org/harris-county/harris-county-municipal-utility-district-no-552/
+  checked_on: '2026-12-22'
+- id: hcmud_346
+  website: https://www.wheelerassoc.com/DistrictInformation
+  checked_on: '2026-12-22'
+  no_agendas_online:
+    reason: "The Comptroller's self-reported page (wheelerassoc.com/DistrictInformation, a tax collector; search for HARRIS COUNTY MUD #346) gives the meeting day and place, but its agenda and minutes table is empty for 2025 and 2026, while the same page lists agendas for another district. districtdirectory.org has no page for it, guessed domains (hcmud346.org, hcmud346.com, mud346.com, mud346.org) don't load, and a web search for its name and \"agenda\" found only other districts' pages."
+    checked_on: '2026-12-22'

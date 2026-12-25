@@ -943,6 +943,9 @@ mappings:
   - code: "549"
     source_name: HC MUD 249
     body_id: hcmud_249
+  - code: "550"
+    source_name: HC EMERG SRV DIST 007
+    body_id: hc_esd_7
   - code: "555"
     source_name: HC MUD 366
     body_id: hcmud_366
@@ -1039,9 +1042,57 @@ mappings:
   - code: "630"
     source_name: HC WCID 136
     body_id: hcwcid_136
+  - code: "631"
+    source_name: HC EMERG SRV DIST 046
+    body_id: hc_esd_46
   - code: "632"
     source_name: HC WCID 145
     body_id: hcwcid_145
+  - code: "633"
+    source_name: HC EMERG SRV DIST 009
+    body_id: hc_esd_9
+  - code: "634"
+    source_name: HC EMERG SRV DIST 013
+    body_id: hc_esd_13
+  - code: "635"
+    source_name: HC EMERG SRV DIST 016
+    body_id: hc_esd_16
+  - code: "636"
+    source_name: HC EMERG SRV DIST 020
+    body_id: hc_esd_20
+  - code: "637"
+    source_name: HC EMERG SRV DIST 028
+    body_id: hc_esd_28
+  - code: "638"
+    source_name: HC EMERG SRV DIST 047
+    body_id: hc_esd_47
+  - code: "639"
+    source_name: HC EMERG SRV DIST 024
+    body_id: hc_esd_24
+  - code: "640"
+    source_name: HC EMERG SRV DIST 014
+    body_id: hc_esd_14
+  - code: "641"
+    source_name: HC EMERG SRV DIST 010
+    body_id: hc_esd_10
+  - code: "642"
+    source_name: HC EMERG SRV DIST 025
+    body_id: hc_esd_25
+  - code: "643"
+    source_name: HC EMERG SRV DIST 048
+    body_id: hc_esd_48
+  - code: "645"
+    source_name: HC EMERG SRV DIST 029
+    body_id: hc_esd_29
+  - code: "647"
+    source_name: HC EMERG SRV DIST 017
+    body_id: hc_esd_17
+  - code: "648"
+    source_name: HC EMERG SRV DIST 021
+    body_id: hc_esd_21
+  - code: "649"
+    source_name: HC EMERG SRV DIST 019
+    body_id: hc_esd_19
   - code: "650"
     source_name: HARRIS-FT BEND CO MUD 001
     body_id: harris_fort_bend_counties_mud_1
@@ -1066,6 +1117,48 @@ mappings:
   - code: "662"
     source_name: FORT BEND COUNTY MUD 030
     body_id: fbcmud_30
+  - code: "664"
+    source_name: HC EMERG SRV DIST 075
+    body_id: hc_esd_75
+  - code: "665"
+    source_name: HC EMERG SRV DIST 015
+    body_id: hc_esd_15
+  - code: "666"
+    source_name: HC EMERG SRV DIST 011
+    body_id: hc_esd_11
+  - code: "667"
+    source_name: HC EMERG SRV DIST 050
+    body_id: hc_esd_50
+  - code: "668"
+    source_name: HC EMERG SRV DIST 012
+    body_id: hc_esd_12
+  - code: "669"
+    source_name: HC EMERG SRV DIST 080
+    body_id: hc_esd_80
+  - code: "670"
+    source_name: HC EMERG SRV DIST 060
+    body_id: hc_esd_60
+  - code: "671"
+    source_name: HC EMERG SRV DIST 001
+    body_id: hc_esd_1
+  - code: "672"
+    source_name: HC EMERG SRV DIST 002
+    body_id: hc_esd_2
+  - code: "673"
+    source_name: HC EMERG SRV DIST 003
+    body_id: hc_esd_3
+  - code: "674"
+    source_name: HC EMERG SRV DIST 004
+    body_id: hc_esd_4
+  - code: "675"
+    source_name: HC EMERG SRV DIST 005
+    body_id: hc_esd_5
+  - code: "676"
+    source_name: HC EMERG SRV DIST 006
+    body_id: hc_esd_6
+  - code: "679"
+    source_name: HC EMERG SRV DIST 008
+    body_id: hc_esd_8
   - code: "681"
     source_name: KINGSBRIDGE MUD
     body_id: kingsbridge_mud

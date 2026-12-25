@@ -20,7 +20,7 @@ describe('church-theme district sites (golden)', () => {
     const docs = docsOf('church/remington-mud-1-meetings.html', 'remington_mud_1');
     expect(docs.find((d) => d.date === '2026-10-28')?.url).toContain('1Ch5ZU1TyRvh5TtDdWYeS03JMG3Lq72VA');
     expect(docs.some((d) => d.date === '2026-11-25')).toBe(false);
-    expect(docs.every((d) => /^agenda$/i.test(d.text))).toBe(true);
+    expect(docs.every((d) => /^(agenda|english)$/i.test(d.text))).toBe(true);
   });
 
   it('Chimney Hill MUD: the meeting-documents page, not the widget-only meetings page', () => {

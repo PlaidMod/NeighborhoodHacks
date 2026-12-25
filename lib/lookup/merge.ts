@@ -25,9 +25,9 @@ export type TaxRateRow = {
 // body types need a GIS boundary hit; no default inference is treated as verified.
 const HCAD_AUTHORITY_TYPES = new Set([
   'commissioners_court', 'school_board', 'college_board', 'mud', 'esd',
-  'water_authority', 'flood_control', 'port', 'hcad',
+  'flood_control', 'port', 'hcad',
 ])
-const GIS_AUTHORITY_TYPES = new Set(['city_council', 'metro'])
+const GIS_AUTHORITY_TYPES = new Set(['city_council', 'metro', 'water_authority'])
 const DUAL_AUTHORITY_TYPES = new Set(['city_council'])
 
 function bodyType(value: string | null): BodyType | null {

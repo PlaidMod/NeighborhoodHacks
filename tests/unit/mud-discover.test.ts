@@ -48,7 +48,8 @@ describe('Google Drive district pages (golden)', () => {
     expect(downloadUrl(oct.url)).toBe('https://drive.google.com/uc?export=download&id=1Nj2AAHRqStPyH5uMky-vEIQhfQwvcekg');
     // 2026-11-18 is listed with no link yet; Minutes links never match.
     expect(docs.some((d) => d.date === '2026-11-18')).toBe(false);
-    expect(docs.every((d) => d.text.toLowerCase() === 'agenda')).toBe(true);
+    // "English" is the English copy on an "Agenda (English, Español, …)" line.
+    expect(docs.every((d) => /^(agenda|english)$/i.test(d.text))).toBe(true);
   });
 
   it('districtdirectory.org (MUD 423): same layout, link text with a trailing space', () => {

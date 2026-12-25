@@ -36,3 +36,31 @@ describe('Infinity Services district sites (golden)', () => {
     expect(docs.some((d) => d.url.includes('1w2NZzYyuxeSRYMOUG5wjCCgoVKrY9ko_'))).toBe(false);
   });
 });
+
+// Cut down from the live pages, Dec 22, 2026.
+describe('Infinity Services: papers posted beside the agenda (M23, M24)', () => {
+  const drive = (id: string, text: string) => `<a href="https://drive.google.com/file/d/${id}/view">${text}</a>`;
+  const picked = (id: string, html: string) => {
+    const cfg = cfgOf(id);
+    return pickPerDate(parseIndex(html, cfg.index_url, cfg).docs).docs.map((d) => [d.date, d.url.split('/')[5]]);
+  };
+
+  it('a hearing or supplemental notice never replaces the agenda, in either order', () => {
+    const page = (...links: string[]) => `<h3>Meeting Agendas</h3>${links.map((l) => `<p>${l}</p>`).join('')}`;
+    const agenda = drive('agenda', '2026-10-22 (PDF)');
+    for (const label of ['Public Hearing on Tax Rate', 'Supplemental', 'Canvassing', 'Facilities Tour']) {
+      const notice = drive('notice', `2026-10-22- ${label} (PDF)`);
+      for (const html of [page(agenda, notice), page(notice, agenda)]) expect(picked('hcmud_154', html)).toEqual([['2026-10-22', 'agenda']]);
+    }
+  });
+
+  it('a notice alone on its date still counts as the meeting', () => {
+    expect(picked('hcmud_154', `<h3>Meeting Agendas</h3><p>${drive('canvass', '2026-05-13- Canvassing (PDF)')}</p>`)).toEqual([['2026-05-13', 'canvass']]);
+  });
+
+  it('Cypresswood UD: the hearing label is in the next table cell', () => {
+    const html = `<table><tr><td>${drive('agenda', '2026-10-26')}</td><td>${drive('minutes', '2026-10-26')}</td></tr>
+      <tr><td>${drive('hearing', '2026-10-26')}</td><td>Public Hearing on Tax Rate</td></tr></table>`;
+    expect(picked('cypresswood_ud', html)).toEqual([['2026-10-26', 'agenda']]);
+  });
+});

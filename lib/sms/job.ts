@@ -7,7 +7,7 @@ import type { Stake } from '@/lib/stakes'
 import { StorySchema } from '@/lib/stories/types'
 import { canAlert, canPush, canText } from './eligibility'
 import { itemAlertText, reminderText, type DeadlineInput, type ReminderRule } from './message'
-import { buildTimeBasedAlerts, dueAlerts, enqueueItemAlerts, type ItemForAlerts, type RegistrationWindow } from './schedule'
+import { buildTimeBasedAlerts, deadlineAt, dueAlerts, enqueueItemAlerts, type ItemForAlerts, type RegistrationWindow } from './schedule'
 import { alertKey, type AlertUser, type Lang, type QueuedAlert } from './types'
 
 // The alerts job behind /api/cron/alerts (Technical Plan §11):
@@ -295,7 +295,7 @@ export const supabaseAlertsStore: AlertsStore = {
       .limit(1)
       .maybeSingle()
     if (error) throw error
-    return data?.date ? { at: data.date } : null
+    return data?.date ? { at: deadlineAt(data.date) } : null
   },
 
   async knownKeys() {
@@ -323,8 +323,10 @@ export const supabaseAlertsStore: AlertsStore = {
     if (!itemIds.length) return {}
     const { data, error } = await db()
       .from('items')
-      .select('id, body_id, title, story_en, story_es, first_seen_at, meeting:meetings!inner(date)')
+      .select('id, body_id, title, story_en, story_es, first_seen_at, meeting:meetings!inner(date, status)')
       .in('id', itemIds)
+      // An alert queued before its meeting was cancelled has no context, so the job drops it.
+      .eq('meeting.status', 'scheduled')
     if (error) throw error
     const rows = (data ?? []) as unknown as {
       id: string

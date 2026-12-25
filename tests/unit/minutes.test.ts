@@ -136,6 +136,28 @@ describe('July 20, 2026 minutes -> July 20 agenda items', () => {
   });
 });
 
+describe('minutes for a regular and a special meeting on one date', () => {
+  const at = (id: string, type: 'regular' | 'special', date = '2026-10-27') => ({ external_id: id, type, date: `${date}T10:00:00-05:00` });
+  const min = (type: 'regular' | 'special', date = '2026-10-27') => ({ url: `https://e.test/${type}`, filename: `${type}.pdf`, date, type });
+  const REG = at('reg', 'regular');
+  const SP = at('sp', 'special');
+  const shares = (m: { external_id: string }) => m.external_id === 'sp';
+  const match = (meetings: (typeof REG)[], docs: ReturnType<typeof min>[], tol = 0) =>
+    Object.fromEntries([...matchMinutesToMeetings(meetings, docs, tol, shares).byMeeting].map(([id, x]) => [id, x.filename]));
+
+  it('gives each meeting its own minutes', () => {
+    expect(match([SP, REG], [min('regular'), min('special')])).toEqual({ reg: 'regular.pdf', sp: 'special.pdf' });
+  });
+  it('never gives one meeting the other one\'s minutes, even when only one is being checked', () => {
+    expect(match([SP], [min('regular')])).toEqual({});
+    expect(match([REG], [min('special')])).toEqual({});
+    expect(match([SP, REG], [min('regular', '2026-10-26')], 2)).toEqual({ reg: 'regular.pdf' });
+  });
+  it('a lone special meeting still takes unlabeled minutes for its date', () => {
+    expect(match([at('lone', 'special')], [min('regular')])).toEqual({ lone: 'regular.pdf' });
+  });
+});
+
 describe('May pair: agenda May_19 vs minutes May_18 (date tolerance)', () => {
   const cfg = DiscoveryConfigSchema.parse({ ...SOURCE.config, link_pattern: SOURCE.config.minutes_link_pattern });
   const index = read('discovery/mud489-index.html');

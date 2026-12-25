@@ -1,6 +1,6 @@
 // District coverage plan 0.2: writes a batch's bodies and HCAD code mappings into the generated
 // files data/bodies.districts.yaml and data/hcad-jurisdiction-map.districts.yaml.
-//   npx tsx scripts/build-district-catalog.ts --batch W1 [--batch W2] [--check]
+//   npx tsx scripts/build-district-catalog.ts --batch W1 [--batch W2] [--check]   (E1-E4: Emergency Services Districts)
 // Regenerate these files with this script; never hand-edit them. Earlier batches' rows are kept.
 // Inputs: the batch list (.plans/district-rollout-batches.md), HCAD's code list
 // (data/hcad-jurisdictions.json) and the hand-checked websites in data/district-sites.yaml.
@@ -9,7 +9,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { parse, stringify } from 'yaml'
 import { z } from 'zod'
 import { loadBodyCatalog, loadJurisdictionMap, parseBodyCatalog, parseJurisdictionMap, type CatalogBody, type JurisdictionMapping } from '../lib/ingest/catalog'
-import { LAYER_NAME_FIXES, districtSites, parseBatches, sameDistrict, schoolBody, schoolCode, waterBody } from '../lib/ingest/districtCatalog'
+import { LAYER_NAME_FIXES, districtSites, esdBody, parseBatches, sameDistrict, schoolBody, schoolCode, waterBody } from '../lib/ingest/districtCatalog'
 
 const BODIES_OUT = 'data/bodies.districts.yaml'
 const MAP_OUT = 'data/hcad-jurisdiction-map.districts.yaml'
@@ -53,6 +53,12 @@ function main() {
           const code = schoolCode(entry.name, hcad)
           if (!code) throw new Error(`${entry.name} is not in HCAD's list`)
           mapping = { code, source_name: hcad[code]!, body_id: body.id }
+        } else if (id.startsWith('E')) {
+          // ESD batches list HCAD codes with HCAD's own name, so there is no layer name to compare.
+          const hcadName = hcad[entry.code]
+          if (!hcadName || hcadName !== entry.name) throw new Error(`code ${entry.code} is ${hcadName ?? "not in HCAD's list"}, not ${entry.name}`)
+          body = esdBody(hcadName, sites)
+          mapping = { code: entry.code, source_name: hcadName, body_id: body.id }
         } else {
           body = waterBody(entry, sites)
           const hcadName = hcad[entry.code]

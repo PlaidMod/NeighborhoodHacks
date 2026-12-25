@@ -34,7 +34,7 @@ import type { BodyFacts, DocumentWrite, IngestStore, ItemWrite, MeetingWrite, So
 export const MAX_DOCUMENT_RAW = 1_000_000;
 
 /** Adapters whose items are read from agenda PDFs by the AI (they go through review when they could text). */
-const AI_ADAPTERS: ReadonlySet<AdapterKind> = new Set(['llm_extract', 'primegov', 'diligent', 'boarddocs']);
+const AI_ADAPTERS: ReadonlySet<AdapterKind> = new Set(['llm_extract', 'primegov', 'diligent', 'boarddocs', 'wp_document_library', 'duda_collection']);
 
 export type Tier = 'sms' | 'weekly' | 'timeline';
 export type IngestClassification = { item_type: string; tier: Tier; rule_fired?: string };
@@ -231,6 +231,17 @@ export function prevDocumentHashes(snap: SourceSnapshot): Record<string, string>
   return out;
 }
 
+/** Which stored meeting each document's live items belong to (by the items' source_url). */
+export function prevItemMeetings(snap: SourceSnapshot): Record<string, string> {
+  const ext = new Map(snap.meetings.map((m) => [m.id, m.external_id]));
+  const out: Record<string, string> = {};
+  for (const i of snap.items) {
+    const m = i.meeting_id ? ext.get(i.meeting_id) : undefined;
+    if (m && i.source_url && !i.removed_at) out[i.source_url] = m;
+  }
+  return out;
+}
+
 function storedItemWrite(s: StoredItem): ItemWrite {
   return {
     source_id: s.source_id,
@@ -362,7 +373,7 @@ export async function runIngest(opts: RunOptions): Promise<RunReport> {
   let result: AdapterResult;
   try {
     const adapter = opts.adapter ?? (await loadAdapter(source.adapter));
-    result = AdapterResultSchema.parse(await adapter.run(runSource, mode, window, { documentHashes: prevDocumentHashes(snap) }));
+    result = AdapterResultSchema.parse(await adapter.run(runSource, mode, window, { documentHashes: prevDocumentHashes(snap), itemMeetings: prevItemMeetings(snap), meetings: history.meetings }));
   } catch (e) {
     const message = errorText(e);
     const h = health({ fetch_error: message }, history, source, now);

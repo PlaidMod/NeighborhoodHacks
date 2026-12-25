@@ -18,7 +18,7 @@ export type Batch = { id: string; done: boolean; entries: BatchEntry[]; problems
 export function parseBatches(markdown: string): Map<string, Batch> {
   const out = new Map<string, Batch>();
   for (const line of markdown.split(/\r?\n/)) {
-    const m = /^- \[( |x)\] \*\*([SWX]\d+):\*\* (.*)$/.exec(line);
+    const m = /^- \[( |x)\] \*\*([SWXE]\d+):\*\* (.*)$/.exec(line);
     if (!m) continue;
     const batch: Batch = { id: m[2]!, done: m[1] === 'x', entries: [], problems: [] };
     for (const raw of m[3]!.split(/,\s*(?![^()]*\))/)) {
@@ -189,4 +189,40 @@ export function sameDistrict(layerName: string, hcadName: string): boolean {
       .replace(/[^A-Z0-9]+/g, ' ')
       .trim();
   return norm(layerName) === norm(hcadName);
+}
+
+// Emergency Services Districts (remaining-bodies plan, Phase C). HCAD names them
+// "HC EMERG SRV DIST 009"; the ID comes from the district number, never the HCAD code.
+
+/** "HC EMERG SRV DIST 009" -> { id: 'hc_esd_9', name: 'Harris County Emergency Services District No. 9' } */
+export function esdDistrict(hcadName: string): { id: string; name: string } {
+  const m = /^(?:HC|HARRIS COUNTY) EMERG(?:ENCY)? S(?:E)?RV(?:ICES?)? DIST(?:RICT)? 0*(\d+)$/.exec(hcadName.toUpperCase().replace(/\s+/g, ' ').trim());
+  if (!m) throw new Error(`not a Harris County ESD name: ${hcadName}`);
+  return { id: `hc_esd_${m[1]}`, name: `Harris County Emergency Services District No. ${m[1]}` };
+}
+
+const ESD_DESCRIPTION = {
+  en: 'A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.',
+  es: 'Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.',
+};
+
+export function esdBody(hcadName: string, sites: ReadonlyMap<string, DistrictSite>): CatalogBody {
+  const d = esdDistrict(hcadName);
+  const site = sites.get(d.id)?.website;
+  return {
+    id: d.id,
+    name: d.name,
+    type: 'esd',
+    category: 'tracked',
+    // Harris County OCA: commissioners are appointed by Commissioners Court or, where state law
+    // allows, elected; which one applies varies by district and is not loaded yet.
+    elected_or_appointed: "Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices",
+    impact_rank: 90,
+    sms_eligible: true,
+    tax_set_by_body_id: d.id,
+    description_en: ESD_DESCRIPTION.en,
+    description_es: ESD_DESCRIPTION.es,
+    meeting_info_url: site ?? COMPTROLLER_SEARCH_URL,
+    source_url: HCAD_JURISDICTIONS_URL,
+  };
 }

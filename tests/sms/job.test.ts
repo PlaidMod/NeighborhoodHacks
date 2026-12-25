@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { loadDeadlines } from '@/lib/ingest/deadlines'
 import type { PushNotice } from '@/lib/push/message'
 import { runAlertsJob, type AlertsStore, type ItemContext } from '@/lib/sms/job'
+import { deadlineAt } from '@/lib/sms/schedule'
 import { signSubscriber, verifySubscriber } from '@/lib/sms/subscriber'
 import { alertKey, type AlertUser, type QueuedAlert } from '@/lib/sms/types'
 
@@ -19,7 +21,7 @@ const user = (over: Partial<AlertUser> = {}): AlertUser => ({
 })
 
 /** An in-memory store, so the job runs without a database. */
-function memoryStore(init: { users: AlertUser[]; follows: Record<string, string[]>; items: string[]; sent?: QueuedAlert[] }) {
+function memoryStore(init: { users: AlertUser[]; follows: Record<string, string[]>; items: string[]; sent?: QueuedAlert[]; protest?: string }) {
   let queue: (QueuedAlert & { id: string })[] = []
   const sent: QueuedAlert[] = [...(init.sent ?? [])]
   const removed: string[] = []
@@ -49,7 +51,7 @@ function memoryStore(init: { users: AlertUser[]; follows: Record<string, string[
       if (u) u.push = null
     },
     async protestDeadline() {
-      return null
+      return init.protest ? { at: deadlineAt(init.protest) } : null
     },
     async knownKeys() {
       return new Set([...queue, ...sent].map(alertKey))
@@ -105,6 +107,26 @@ describe('runAlertsJob with browser notifications', () => {
       },
     ])
     expect(m.sent).toHaveLength(1)
+  })
+
+  it('sends the HCAD protest reminder from data/deadlines.yaml once, by notification only, to homeowners', async () => {
+    const protest = loadDeadlines().find((d) => d.type === 'protest' && d.date.startsWith('2027'))!.date
+    const users = [browser({ stakes: ['homeowner'] }), browser({ id: 'p2', stakes: ['homeowner'], language: 'es' }), browser({ id: 'p3', stakes: ['renter'] })]
+    const m = memoryStore({ users, follows: {}, items: [], protest })
+    const notices: PushNotice[] = []
+    const run = (now: string) =>
+      runAlertsJob({ store: m.store, send: null, push: async (_t, n) => (notices.push(n), 'sent'), siteUrl: 'https://s', now: ct(now) })
+    // 11 a.m. Central: when Vercel's daily alerts cron runs in May.
+    expect(await run('2027-05-07T11:00:00')).toMatchObject({ queued: 0, sent: 0 })
+    expect(await run('2027-05-08T11:00:00')).toMatchObject({ queued: 2, sent: 2, failed: 0 })
+    expect(await run('2027-05-08T12:00:00')).toMatchObject({ queued: 0, sent: 0 })
+    expect(notices.map((n) => [n.title, n.lang, n.url])).toEqual([
+      ['HCAD', 'en', 'https://s/alerts/why?rule=protest_deadline'],
+      ['HCAD', 'es', 'https://s/alerts/why?rule=protest_deadline'],
+    ])
+    expect(notices[0]!.body).toContain('Sat, May 15, or 30 days after HCAD mailed your notice, whichever is later')
+    // Neither language is cut off.
+    for (const n of notices) expect(n.body).toMatch(/\.$/)
   })
 
   it('deletes an expired subscription and drops its alert', async () => {

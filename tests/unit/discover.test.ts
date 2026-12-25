@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { DateTime } from 'luxon';
 import { describe, expect, it } from 'vitest';
 import {
+  saysCancelled,
   DiscoveryConfigSchema,
   discover,
   firstPdfLink,
@@ -15,7 +16,9 @@ import {
   versionSuffix,
   type DiscoveredDoc,
 } from '@/lib/adapters/discover';
+import { meetingFromLink } from '@/lib/adapters/llmExtract';
 import { getPdfText, textLayerStats } from '@/lib/adapters/pdfText';
+import { sha1 } from '@/lib/ingest/hash';
 import { ZONE } from '@/lib/ingest/normalize';
 import { loadSources } from '@/lib/ingest/registry';
 
@@ -146,6 +149,65 @@ describe('the _1 revision rule', () => {
   });
 });
 
+describe('a regular and a special meeting on one date', () => {
+  const cfg = { index_url: 'https://e.test/', link_pattern: '\\.pdf$', meeting_type_from_text: { special: '(?i)special' } };
+  const pick = (html: string, over: object = {}) => pickPerDate(parseIndex(html, 'https://e.test/', DiscoveryConfigSchema.parse({ ...cfg, ...over })).docs);
+  const a = (file: string, text: string) => `<a href="/${file}.pdf">${text}</a>`;
+  const ids = (html: string, over?: object) =>
+    pick(html, over).docs.map((d) => { const m = meetingFromLink('s', 'b', d); return [d.filename, m.type, m.status, m.external_id]; });
+  const PLAIN = sha1('s2026-10-27');
+  const OWN = sha1('s2026-10-27:special');
+  const REG = a('reg', 'Regular Meeting 10/27/26');
+  const SP = a('sp', 'Special Meeting 10/27/26');
+
+  it('one meeting on a date keeps source + date as its ID, whatever its type', () => {
+    expect(ids(REG)).toEqual([['reg.pdf', 'regular', 'scheduled', PLAIN]]);
+    expect(ids(SP)).toEqual([['sp.pdf', 'special', 'scheduled', PLAIN]]);
+  });
+  it('both survive in either page order; the regular one keeps the plain ID', () => {
+    const both = [['reg.pdf', 'regular', 'scheduled', PLAIN], ['sp.pdf', 'special', 'scheduled', OWN]];
+    expect(ids(SP + REG)).toEqual(both);
+    expect(ids(REG + SP)).toEqual(both);
+    expect(pick(REG + SP).warnings).toEqual([]);
+  });
+  it('amended and cancelled versions of one meeting still collapse to one', () => {
+    const html = a('reg-REVISED', 'Regular Meeting 10/27/26') + REG + SP + a('sp-cancelled', 'Special Meeting CANCELLED 10/27/26');
+    expect(ids(html)).toEqual([['reg-REVISED.pdf', 'regular', 'scheduled', PLAIN], ['sp-cancelled.pdf', 'special', 'cancelled', OWN]]);
+    expect(pick(html).superseded.map((d) => d.filename).sort()).toEqual(['reg.pdf', 'sp.pdf']);
+  });
+  it('an unnamed cancellation beside a lone special agenda is about that meeting', () => {
+    expect(ids(SP + a('x', 'Meeting CANCELLED 10/27/26'))).toEqual([['x.pdf', 'special', 'cancelled', PLAIN]]);
+  });
+  // Clear Lake City Water Authority, Feb 26, 2026: one special meeting with supplemental and translated notices.
+  it('unlabeled notices, workshops and groundbreakings do not become a second meeting', () => {
+    expect(ids(SP + a('n', 'October 27 2026 Supplemental Notice of Meeting') + a('v', 'October 27 2026 AVISO SUPLEMENTARIO'))).toHaveLength(1);
+    expect(ids(a('g', 'October 27, 2026 - Groundbreaking') + SP)).toEqual([['sp.pdf', 'special', 'scheduled', PLAIN]]);
+    expect(ids(a('w', 'Regular Workshop 10/27/26') + SP)).toEqual([['sp.pdf', 'special', 'scheduled', PLAIN]]);
+  });
+  it('reads "Regular" and "Special" from the line for line_text sources', () => {
+    const html = `<p>2026-10-27 – Regular: ${a('1', 'Agenda')} | ${a('m', 'Minutes')}<br>2026-10-27 – Special: ${a('2', 'Agenda')}</p>`;
+    expect(ids(html, { date_from: 'line_text', link_pattern: '^Agenda$', match_link_text: true })).toEqual([['1.pdf', 'regular', 'scheduled', PLAIN], ['2.pdf', 'special', 'scheduled', OWN]]);
+  });
+  it('a cancellation wins its date wherever it is listed, but a cancelled workshop or hearing does not', () => {
+    const agenda = a('agenda-REVISED', 'Meeting 10/27/26');
+    const notice = a('agenda-CANCELLED', 'Meeting 10/27/26');
+    for (const html of [agenda + notice, notice + agenda]) expect(ids(html)).toEqual([['agenda-CANCELLED.pdf', 'regular', 'cancelled', PLAIN]]);
+    const workshop = a('w', 'Workshop CANCELLED 10/27/26');
+    const hearing = a('h', 'Tax Hearing CANCELLED 10/27/26');
+    for (const html of [workshop + hearing + agenda, agenda + workshop + hearing]) {
+      expect(ids(html, { notice_text: '(?i)hearing' })).toEqual([['agenda-REVISED.pdf', 'regular', 'scheduled', PLAIN]]);
+    }
+  });
+  it('a line marked cancelled does not cancel another meeting listed for that date', () => {
+    const html = `<p>2026-07-12 – Call: ${a('1', 'Agenda')} | Notice of Cancellation<br>2026-07-12 – Regular: ${a('2', 'Agenda')} | Minutes</p>`;
+    expect(ids(html, { date_from: 'line_text', link_pattern: '^Agenda$', match_link_text: true }).map((d) => [d[0], d[2]])).toEqual([['2.pdf', 'scheduled']]);
+  });
+  it('marks a line_text meeting cancelled when its own line says so after the link', () => {
+    const html = `<p>2026-09-16 – Regular: ${a('1', 'Agenda')} | ${a('m', 'Minutes')}<br>2026-09-01 – Regular: <strong>${a('2', 'Agenda')}</strong> | Cancelled<br>2026-08-04 – Regular: ${a('3', 'Agenda')} | Minutes</p>`;
+    expect(ids(html, { date_from: 'line_text', link_pattern: '^Agenda$', match_link_text: true }).map((d) => [d[0], d[2]])).toEqual([['3.pdf', 'scheduled'], ['2.pdf', 'cancelled'], ['1.pdf', 'scheduled']]);
+  });
+});
+
 describe('discover() offline', () => {
   it('fetches the index with the given fetch and returns window docs', async () => {
     const html = read('discovery/mud489-index.html');
@@ -165,6 +227,55 @@ describe('discover() offline', () => {
       { http: { fetchImpl, sleep: async () => {} } },
     );
     expect(r.docs.map((d) => d.url)).toEqual(['https://m.test/static/abc/Agenda_October_19_2026.pdf']);
+  });
+});
+
+describe('month-only notices, year pages and cancellations', () => {
+  const serve = (pages: Record<string, string>) =>
+    (async (u: string | URL | Request) => (String(u) in pages ? new Response(pages[String(u)]) : new Response('', { status: 404 }))) as typeof fetch;
+  const run = (cfg: object, pages: Record<string, string>, now = '2026-12-22T18:00:00Z') =>
+    discover(cfg, win('2026-09-01', '2027-01-31'), { http: { fetchImpl: serve(pages), sleep: async () => {} }, now: () => new Date(now) });
+
+  // Titles and file names from hcesd10.org on Dec 22, 2026.
+  it('notice_pdf dates a notice from its PDF name, never from a month-only title', async () => {
+    const cat = 'https://e.test/cat_doc/agendas/';
+    const doc = (s: string) => `https://e.test/ova_doc/${s}/`;
+    const r = await run({ index_url: cat, link_pattern: '/ova_doc/[^/]+/$', follow_notice_page: true, date_from: 'notice_pdf' }, {
+      [cat]: `<a href="/ova_doc/">All</a><a href="${doc('nov')}">November 2026 HCESD-10 Meeting Notice & Agenda</a><a href="${doc('nov')}">View Document</a>
+        <a href="${doc('hearing')}">Notice of Public Hearing on Tax Increase 9-15-2027 RESCHEDULE</a><a href="${doc('undated')}">Notice of Public Hearing 9-1-2027</a>
+        <a href="${doc('cancelled')}">HCESD-10 Sept 1, 2026 public meeting CANCELLED</a><a href="${doc('sept')}">September 2026 HCESD-10 Meeting Notice & Agenda</a>`,
+      [doc('nov')]: '<a href="/up/11.3.26-ESD-10-Agenda.pdf">download</a>',
+      [doc('hearing')]: '<a href="/up/9.15.26-ESD-10-Agenda-Reschedule.pdf">download</a>',
+      [doc('undated')]: '<a href="/up/ESD-10-Public-Hearing-Notice.pdf">download</a>',
+      [doc('cancelled')]: '<a href="/up/ESD-10-Agenda-09-01-26-Cancellation.pdf">download</a>',
+      [doc('sept')]: '<a href="/up/ESD-10-Agenda-09-01-26-PH-Adopt-1.pdf">download</a>',
+    });
+    expect(r.docs.map((d) => [d.date, d.filename])).toEqual([
+      ['2026-09-01', 'ESD-10-Agenda-09-01-26-Cancellation.pdf'],
+      ['2026-09-15', '9.15.26-ESD-10-Agenda-Reschedule.pdf'],
+      ['2026-11-03', '11.3.26-ESD-10-Agenda.pdf'],
+    ]);
+    expect(r.warnings).toContainEqual(expect.stringMatching(/no full date in "ESD-10-Public-Hearing-Notice\.pdf"/));
+  });
+
+  it("a {yyyy} page is read once, plus next year's in December when it exists", async () => {
+    const cfg = { index_url: 'https://e.test/{yyyy}-agendas/', link_pattern: 'agenda\\d{6}' };
+    const y26 = { 'https://e.test/2026-agendas/': '<a href="/agenda120126.pdf">Regular Meeting 12/01/26</a>' };
+    const y27 = { 'https://e.test/2027-agendas/': '<a href="/agenda012627.pdf">Regular Meeting 01/26/27</a>' };
+    expect((await run(cfg, y26, '2026-11-11T18:00:00Z')).pages).toHaveLength(1);
+    const missing = await run(cfg, y26);
+    expect(missing.docs.map((d) => d.date)).toEqual(['2026-12-01']);
+    expect(missing.warnings).toEqual(['https://e.test/2027-agendas/: not posted yet (404)']);
+    expect((await run(cfg, { ...y26, ...y27 })).docs.map((d) => d.date)).toEqual(['2026-12-01', '2027-01-26']);
+    await expect(run(cfg, {})).rejects.toThrow(/404/); // the current page must exist
+  });
+
+  it('knows a cancellation notice from an order cancelling an election', () => {
+    expect(['Special Meeting - Cancellation', 'agenda_CANCELED.pdf', 'Meeting Cancelled'].every(saysCancelled)).toBe(true);
+    expect(['Order of Cancellation of Election', 'Regular Meeting'].some(saysCancelled)).toBe(false);
+    const doc = { date: '2026-09-15', type: 'special' as const, url: 'https://e.test/ViewFile/Agenda/_09152026-184' };
+    expect(meetingFromLink('s', 'b', { ...doc, text: 'HCESD9 - September 15, 2026, 10:00 am - Special Meeting - Cancellation' }).status).toBe('cancelled');
+    expect(meetingFromLink('s', 'b', doc).status).toBe('scheduled');
   });
 });
 

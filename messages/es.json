@@ -708,8 +708,9 @@
     "nameLabel": "Nombre",
     "optional": "(opcional)",
     "namePlaceholder": "Maya",
-    "stackTitle": "{count, plural, one {Un gobierno toma decisiones para {area}.} other {# gobiernos toman decisiones para {area}.}}",
+    "stackTitle": "{count, plural, one {Un gobierno toma decisiones para el {area}.} other {# gobiernos toman decisiones para el {area}.}}",
     "stackBody": "Están ordenados desde los más cercanos a tu hogar hacia afuera.",
+    "county": "Condado de Harris",
     "stepNavLabel": "Pasos de configuración",
     "stepLabel": "Paso {step}: {label}",
     "back": "Atrás",
@@ -755,6 +756,15 @@
     "itemsShort": "{count, plural, one {# asunto} other {# asuntos}}",
     "signupBy": "Inscríbase para hablar antes de las {time}",
     "startsAt": "La reunión empieza a las {time}"
+  },
+  "AppBoardChoice": {
+    "title": "Cómo se elige la junta",
+    "elected": "Los votantes eligen esta junta. Todavía no tenemos la participación de su última elección.",
+    "appointed": "Otros organismos o funcionarios públicos eligen esta junta; los votantes no la eligen directamente. Los comentarios públicos y el contacto con quienes toman esas decisiones son las principales formas de opinar.",
+    "mixed": "Los votantes eligen a algunos miembros de esta junta. Otros son designados o participan por otro cargo que ocupan.",
+    "varies": "Los distritos de servicios de emergencia son distintos: en algunos, la Corte de Comisionados designa la junta, y en otros la eligen los votantes. Consulta los avisos oficiales de este distrito para saber cuál es el caso.",
+    "commissionersCourt": "Este distrito no tiene una junta propia que elegir. Lo gobierna la Corte de Comisionados del Condado de Harris, cuyos miembros eligen los votantes.",
+    "unknown": "No hemos confirmado cómo se elige esta junta. Consulta su sitio oficial."
   },
   "AppTldr": {
     "short": "Esta semana, en breve",

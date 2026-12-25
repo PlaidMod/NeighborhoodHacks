@@ -279,6 +279,30 @@ describe('adapter run (offline)', () => {
     expect(calls).toHaveLength(0);
     expect(r.meetings).toEqual([]);
   });
+  it('a special agenda posted before the regular one is read again under its own ID, then left alone', async () => {
+    const { documentContentHash } = await import('@/lib/ingest/hash');
+    const day = '2026-10-19';
+    const [plain, own] = [sha1(source.id + day), sha1(`${source.id}${day}:special`)];
+    const [reg, sp] = ['https://e.test/reg.pdf', 'https://e.test/sp.pdf'];
+    const link = (u: string, kind: string) => `<a href="${u}">${kind} Meeting October 19, 2026</a>`;
+    const src: SourceConfig = { ...source, config: { index_url: 'https://e.test/', link_pattern: '\\.pdf$', date_from: 'link_text', meeting_type_from_text: { special: '(?i)special' } } };
+    const run = async (html: string, itemMeetings: Record<string, string>) => {
+      const fetchImpl = (async (u: string | URL | Request) => new Response(String(u).endsWith('.pdf') ? pdfBytes : html)) as typeof fetch;
+      const { client } = fakeLlm({ flash: Array(2).fill(read(`${MUD.dir}/gemini_output.json`)) });
+      const r = await createLlmExtractAdapter({ http: { fetchImpl, sleep: async () => {} }, now, llm: client, models: MODELS, pdfText }).run(src, { kind: 'rotation' }, window, {
+        documentHashes: Object.fromEntries(Object.keys(itemMeetings).map((u) => [u, documentContentHash(pdfBytes)])),
+        itemMeetings,
+      });
+      return r.meetings.map((m) => [m.agenda_url, m.external_id]);
+    };
+    const both = link(reg, 'Regular') + link(sp, 'Special');
+    // The special was alone, so its items are stored under the plain ID. The regular one takes that ID over.
+    expect(await run(both, { [sp]: plain })).toEqual([[reg, plain], [sp, own]]);
+    // Both stored where they belong: unchanged, nothing to read.
+    expect(await run(both, { [reg]: plain, [sp]: own })).toEqual([]);
+    // The regular agenda is taken down: the special keeps its own ID instead of overwriting the regular meeting.
+    expect(await run(link(sp, 'Special'), { [sp]: own })).toEqual([]);
+  });
   it('max_llm_docs: reads at most that many new agendas and defers the rest to the next run', async () => {
     const { client, calls } = fakeLlm({ flash: [read(`${MUD.dir}/gemini_output.json`)] });
     const wide = { from: DateTime.fromISO('2026-01-01', { zone: ZONE }).toJSDate(), to: window.to };

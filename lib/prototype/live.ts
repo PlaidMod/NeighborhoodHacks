@@ -1,4 +1,5 @@
 import type { BodyType } from "@/lib/contracts/bodyTypes"
+import type { LookupBody } from "@/lib/contracts/lookup"
 import type { Stake } from "@/lib/stakes"
 import type { Deadline, Lang, WeeklyEdition, WeeklyItem } from "@/lib/weekly/build"
 import { agendaHeadline } from "@/lib/weekly/agendaTitle"
@@ -35,11 +36,11 @@ const KIND: Partial<Record<BodyType, BodyKind>> = {
   flood_control: "flood",
   college_board: "college",
   mud: "mud",
-  water_authority: "mud",
+  water_authority: "regional",
   esd: "county",
   port: "county",
   hcad: "county",
-  metro: "city",
+  metro: "regional",
 }
 
 /**
@@ -86,7 +87,7 @@ export function toBody(b: WeeklyBody): Body {
     kind,
     tagline: known?.tagline ?? b.description ?? "",
     controls: known?.controls ?? [],
-    selection: known?.selection ?? "",
+    selection: known?.selection ?? b.elected_or_appointed ?? "",
     seats: known?.seats ?? "",
     meets: known?.meets ?? "",
     location: known?.location ?? "",
@@ -95,6 +96,31 @@ export function toBody(b: WeeklyBody): Body {
     agendasRead: b.agendas_read,
     ...(regional ? { regional: true } : {}),
   }
+}
+
+/** A body from /api/lookup (onboarding at /start), in the screens' shape. */
+export function fromLookupBody(b: LookupBody): Body {
+  return toBody({
+    body_id: b.id,
+    body_name: b.name,
+    body_type: b.type ?? "other",
+    sms_eligible: false,
+    category: b.category,
+    description: b.description,
+    elected_or_appointed: b.elected_or_appointed,
+    meeting_info_url: b.meeting_info_url,
+  })
+}
+
+/** Closest to home first, as /start's last step says; the lookup's own order breaks ties. */
+const CLOSEST_FIRST: readonly BodyKind[] = ["mud", "school", "city", "college", "county", "flood", "health", "regional"]
+
+export function closestFirst<T extends { kind: BodyKind }>(bodies: readonly T[]): T[] {
+  const rank = (kind: BodyKind) => {
+    const i = CLOSEST_FIRST.indexOf(kind)
+    return i === -1 ? CLOSEST_FIRST.length : i
+  }
+  return bodies.map((b, i) => ({ b, i })).sort((x, y) => rank(x.b.kind) - rank(y.b.kind) || x.i - y.i).map(({ b }) => b)
 }
 
 function updateType(i: WeeklyItem): UpdateType {

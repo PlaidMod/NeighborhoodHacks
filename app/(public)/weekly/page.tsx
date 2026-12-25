@@ -56,7 +56,7 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
   const items = await loadItems(resolved.mode, resolved.bodies, { now, storyLang: lang })
   const edition = buildWeekly({
     items,
-    bodies: resolved.bodies.map((b) => ({ body_id: b.body_id, body_name: b.body_name })),
+    bodies: resolved.bodies.map((b) => ({ body_id: b.body_id, body_name: b.body_name, category: b.category })),
     stakes,
     now,
     lang,
@@ -228,7 +228,7 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
             <section>
               <SectionRule>{t('decided')}</SectionRule>
               <div className="divide-y divide-border">
-                {edition.decided.map((item, index) => {
+                {edition.decided.map((item) => {
                   const s = story(item)
                   return (
                     <article key={item.item_id} className="grid gap-2 py-4 sm:grid-cols-[140px_minmax(0,1fr)]">

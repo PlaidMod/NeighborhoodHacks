@@ -96,7 +96,7 @@ export function leadOrder(stakes: Stake[]) {
  */
 export function buildWeekly(input: {
   items: WeeklyItem[]
-  bodies: { body_id: string; body_name: string }[]
+  bodies: { body_id: string; body_name: string; category?: string }[]
   stakes: Stake[]
   now: Date
   lang: Lang
@@ -145,15 +145,18 @@ export function buildWeekly(input: {
     ...(input.extraDeadlines ?? []).filter((d) => ts(d.at) > now.getTime() && ts(d.at) <= weekEnd),
   ].sort((a, b) => ts(a.at) - ts(b.at))
 
-  const bodiesAtAGlance = input.bodies.map((b) => ({
-    ...b,
-    upcoming: upcoming.filter((i) => i.body_id === b.body_id).length,
+  // Regional "coming soon" bodies have no agendas yet: they stay out of the count and the glance.
+  const local = input.bodies.filter((b) => b.category !== "regional_coming_soon")
+  const bodiesAtAGlance = local.map(({ body_id, body_name }) => ({
+    body_id,
+    body_name,
+    upcoming: upcoming.filter((i) => i.body_id === body_id).length,
   }))
 
   return {
     from: from.toISOString(),
     to: to.toISOString(),
-    intro: introLine(upcoming.length, input.bodies.length, deadlines.filter((d) => d.kind === "registration").length, lang),
+    intro: introLine(upcoming.length, local.length, deadlines.filter((d) => d.kind === "registration").length, lang),
     lead,
     comingUp,
     decided,

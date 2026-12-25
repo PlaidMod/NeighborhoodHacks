@@ -1,11 +1,13 @@
 "use client"
 
 import { ArrowLeft, CalendarDays, Check, ExternalLink, MapPin, Megaphone, Users } from "lucide-react"
+import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { Chip, KIND_STYLE, LogoTile, Panel, SectionTitle, TYPE_ICON } from "@/components/prototype/civic"
 import { useStory } from "@/components/prototype/story-sheet"
 import { Button } from "@/components/ui/button"
+import { boardChoice } from "@/lib/boardSelection"
 import { KIND_LABEL, getBody } from "@/lib/prototype/bodies"
 import { TYPE_LABEL, fmtDate, money, relDay } from "@/lib/prototype/format"
 import { useNow, useProfile } from "@/lib/prototype/profile"
@@ -16,6 +18,7 @@ export default function BodyPage() {
   const { bodies, updates } = useProfile()
   const openStory = useStory()
   const now = useNow()
+  const tBoard = useTranslations("AppBoardChoice")
   const b = bodies.find((x) => x.id === id) ?? getBody(id)
 
   if (!b) {
@@ -206,11 +209,8 @@ export default function BodyPage() {
           </Panel>
         ) : (
           <Panel>
-            <SectionTitle>No election to vote in</SectionTitle>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Members of this body are appointed, not elected. Public comment and contacting the officials who
-              appoint them are the main ways to have a say.
-            </p>
+            <SectionTitle>{tBoard("title")}</SectionTitle>
+            <p className="text-sm leading-relaxed text-muted-foreground">{tBoard(boardChoice(b.id))}</p>
           </Panel>
         )}
       </div>

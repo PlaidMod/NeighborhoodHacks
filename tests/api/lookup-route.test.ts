@@ -2,8 +2,14 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => {
   class CensusUnavailableError extends Error {}
+  class DatabaseQueryError extends Error {
+    constructor(readonly code: string | null) {
+      super('Database query failed')
+    }
+  }
   return {
     CensusUnavailableError,
+    DatabaseQueryError,
     addressResult: { ok: true, value: '123 Main St, Houston, TX 77004' } as { ok: boolean; value?: string },
     censusResult: null as unknown,
     parcelRows: [] as unknown[],
@@ -13,6 +19,7 @@ const mocks = vi.hoisted(() => {
     hoaRows: [] as unknown[],
     tableRows: {} as Record<string, unknown[]>,
     rpcFailure: null as string | null,
+    rpcFailureCode: 'PGRST202' as string | null,
     selectFailure: null as string | null,
     demoPayload: null as unknown,
     calls: [] as Array<{ kind: string; name: string; args?: unknown }>,
@@ -21,7 +28,7 @@ const mocks = vi.hoisted(() => {
     fetchStreets: vi.fn(async () => []),
     rpcRows: vi.fn(async (name: string, args: unknown) => {
       mocks.calls.push({ kind: 'rpc', name, args })
-      if (mocks.rpcFailure === name) throw new Error('database failure')
+      if (mocks.rpcFailure === name) throw new mocks.DatabaseQueryError(mocks.rpcFailureCode)
       if (name === 'lookup_hcad_packed') return mocks.packedRows
       if (name === 'lookup_hcad_parcel') return mocks.parcelRows
       if (name === 'lookup_boundary_near') return mocks.nearRows
@@ -74,7 +81,7 @@ vi.mock('@/lib/lookup/suggest', () => ({
     return { number: match?.[1] ?? null, street: match?.[2] ?? address }
   },
 }))
-vi.mock('@/lib/db/raw', () => ({ rpcRows: mocks.rpcRows, selectRows: mocks.selectRows }))
+vi.mock('@/lib/db/raw', () => ({ rpcRows: mocks.rpcRows, selectRows: mocks.selectRows, DatabaseQueryError: mocks.DatabaseQueryError }))
 vi.mock('@/lib/demo', () => ({ demoCached: mocks.demoCached, lookupDemoKey: () => 'lookup:hashed' }))
 vi.mock('@/lib/env', () => ({
   getEnv: mocks.getEnv,
@@ -158,6 +165,7 @@ describe('POST /api/lookup', () => {
     mocks.hoaRows = []
     mocks.tableRows = {}
     mocks.rpcFailure = null
+    mocks.rpcFailureCode = 'PGRST202'
     mocks.selectFailure = null
     mocks.calls = []
     mocks.demoPayload = null
@@ -499,6 +507,41 @@ describe('POST /api/lookup', () => {
       expect(ids).not.toContain('houston_city_council')
     })
 
+    describe('regional water authorities and METRO: only a point inside the boundary counts', () => {
+      const authority = (id: string, type: string) => ({ ...mapCatalog[0]!, id, name: id, type, impact_rank: 95 })
+      const withAuthorities = () => {
+        censusOnly()
+        mocks.tableRows.bodies = [...mapCatalog, authority('nfbwa', 'water_authority'), authority('nhcrwa', 'water_authority'), authority('metro', 'metro')]
+      }
+
+      it('leaves out one whose edge is only nearby, confirmed or not', async () => {
+        withAuthorities()
+        mocks.nearRows = ['nfbwa', 'nhcrwa', 'metro'].map((body_id) => ({ body_id, inside: false }))
+        const ids = (await (await POST(request())).json()).bodies.map((b: { id: string }) => b.id)
+        for (const id of ['nfbwa', 'nhcrwa', 'metro']) expect(ids).not.toContain(id)
+      })
+
+      it('confirms one the address is inside, without a "check your tax bill" label', async () => {
+        withAuthorities()
+        mocks.gisRows = [{ body_id: 'nfbwa' }, { body_id: 'metro' }]
+        mocks.nearRows = [{ body_id: 'nfbwa', inside: true }, { body_id: 'metro', inside: true }]
+        const { bodies } = await (await POST(request())).json()
+        for (const id of ['nfbwa', 'metro']) {
+          const body = bodies.find((b: { id: string }) => b.id === id)
+          expect(body).toMatchObject({ verified: true, source_kind: 'gis' })
+          expect(body.map_match).toBeUndefined()
+        }
+      })
+
+      it('refuses a Fort Bend County address inside North Fort Bend', async () => {
+        withAuthorities()
+        mocks.geocodeCensus.mockReset()
+        mocks.geocodeCensus.mockResolvedValueOnce(matchedCensus({ countyFips: '48157' }) as never)
+        mocks.gisRows = [{ body_id: 'nfbwa' }]
+        expect((await POST(request())).status).toBe(422)
+      })
+    })
+
     it('uses the map ISD over the Census school-district hint', async () => {
       censusOnly({ schoolDistrict: 'Houston Independent School District' })
       mocks.gisRows = [{ body_id: 'katy_isd_board' }]
@@ -529,5 +572,77 @@ describe('POST /api/lookup', () => {
     expect(body.match).toBe('hcad')
     expect(mocks.rpcRows).toHaveBeenCalledWith('lookup_hcad_packed', { p_site_address_norm: '123 MAIN ST' })
     expect(mocks.rpcRows).not.toHaveBeenCalledWith('lookup_hcad_parcel', expect.anything())
+  })
+
+  describe('while the district-packing migration is pending (countywide-address plan, Phase A)', () => {
+    it.each(['PGRST202', '42883'])('answers from the old HCAD tables when the packed RPC does not exist (%s)', async (code) => {
+      setupMatchedLookup()
+      mocks.rpcFailureCode = code
+      mocks.rpcFailure = 'lookup_hcad_packed'
+      mocks.geocodeCensus.mockResolvedValueOnce(mocks.censusResult as never)
+      const response = await POST(request())
+      expect(response.status).toBe(200)
+      expect(response.headers.get('X-Lookup')).toBe('hcad')
+      const body = await response.json()
+      expect(body.bodies.map((b: { id: string }) => b.id)).toContain('hcmud_489')
+      expect(mocks.rpcRows).toHaveBeenCalledWith('lookup_hcad_parcel', { p_site_address_norm: '123 MAIN ST' })
+    })
+
+    // 57014: the statement timed out. PGRST000: no database connection. null: an error without a code.
+    it.each(['57014', 'PGRST000', null])('fails the lookup when the packed RPC exists but fails (%s), instead of leaving governments out', async (code) => {
+      setupMatchedLookup()
+      mocks.rpcFailure = 'lookup_hcad_packed'
+      mocks.rpcFailureCode = code
+      mocks.geocodeCensus.mockResolvedValueOnce(mocks.censusResult as never)
+      const response = await POST(request())
+      expect(response.status).toBe(500)
+      expect((await response.json()).error.code).toBe('server_error')
+      expect(mocks.rpcRows).not.toHaveBeenCalledWith('lookup_hcad_parcel', expect.anything())
+      expect(mocks.signBodiesToken).not.toHaveBeenCalled()
+    })
+
+    it('tries the packed RPC only once per request when it does not exist', async () => {
+      // No ZIP, so street suggestions add more address candidates; the Census places none of them.
+      mocks.rpcFailure = 'lookup_hcad_packed'
+      mocks.validateAddress.mockReturnValueOnce({ ok: true, value: '123 Main' })
+      mocks.fetchStreets.mockResolvedValueOnce([
+        { street: 'Main Street', city: 'Houston', postcode: '77002' },
+        { street: 'Main Street', city: 'Houston', postcode: '77004' },
+      ] as never)
+      const response = await POST(request('123 Main'))
+      expect(response.status).toBe(404)
+      const names = mocks.calls.filter((call) => call.kind === 'rpc').map((call) => call.name)
+      expect(names.filter((name) => name === 'lookup_hcad_packed')).toHaveLength(1)
+      expect(names.filter((name) => name === 'lookup_hcad_parcel').length).toBeGreaterThan(1)
+    })
+
+    it('still fails the lookup when the old HCAD RPC errors', async () => {
+      setupMatchedLookup()
+      mocks.rpcFailure = 'lookup_hcad_parcel'
+      mocks.geocodeCensus.mockResolvedValueOnce(mocks.censusResult as never)
+      const response = await POST(request())
+      expect(response.status).toBe(500)
+      expect((await response.json()).error.code).toBe('server_error')
+      expect(mocks.signBodiesToken).not.toHaveBeenCalled()
+    })
+
+    it.each(['PGRST202', '57014'])('gives the Census answer without "may be in" when the near-boundary RPC errors (%s)', async (code) => {
+      const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+      onTestFinished(() => log.mockRestore())
+      mocks.rpcFailureCode = code
+      mocks.censusResult = matchedCensus({ place: 'Houston city', schoolDistrict: 'Houston Independent School District' })
+      mocks.geocodeCensus.mockResolvedValueOnce(mocks.censusResult as never)
+      mocks.tableRows = { jurisdiction_map: [], bodies: [...catalog, ...countywideCatalog], tax_rates: [], ballot_offices: [] }
+      mocks.rpcFailure = 'lookup_boundary_near'
+      const response = await POST(request())
+      expect(response.status).toBe(200)
+      expect(response.headers.get('X-Lookup')).toBe('census')
+      const body = await response.json()
+      expect(body.match).toBe('census')
+      expect(body.bodies.map((b: { id: string }) => b.id)).toContain('hisd_board')
+      expect(body.bodies.every((b: { map_match?: string }) => b.map_match !== 'near')).toBe(true)
+      // A missing function is expected; anything else is logged, without the address or the point.
+      expect(log.mock.calls).toEqual(code === 'PGRST202' ? [] : [['lookup_boundary_near failed (code 57014)']])
+    })
   })
 })

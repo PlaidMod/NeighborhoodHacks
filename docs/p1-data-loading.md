@@ -42,7 +42,20 @@ npm run load:boundaries -- --input tmp/scratch/hcad/city.geojson --layer City --
 npm run load:boundaries -- --input tmp/scratch/hcad/city.geojson --layer City --source-year 2026 --source-url https://hcad.org/pdata/pdata-gis-downloads.html --apply
 ```
 
-Use `--layer School` for school districts and `--layer College` for college districts. The loader imports only source codes linked to a compatible curated body, logs skipped feature counts plus the staged-file SHA-256, validates polygon rings and Harris County coordinate bounds, and relies on PostGIS validity checks before atomically replacing each body's boundary. A zero-match input fails closed. HCAD boundaries do not cover council single-member districts, ESD stories, METRO, or regional bodies; those need their own reviewed sources and loaders.
+Use `--layer School` for school districts and `--layer College` for college districts. The loader imports only source codes linked to a compatible curated body, logs skipped feature counts plus the staged-file SHA-256, validates polygon rings and Harris County coordinate bounds, and relies on PostGIS validity checks before atomically replacing each body's boundary. A zero-match input fails closed. HCAD boundaries do not cover council single-member districts or ESD stories; those need their own reviewed sources and loaders.
+
+**Yearly deadlines.** `data/deadlines.yaml` holds the HCAD protest deadline that the homeowner reminder reads. Check it with `npm run seed:deadlines -- --check`, and load it with `--apply` after `npm run seed:bodies`. Add the next year's row each January.
+
+**Regional water authorities and METRO.** These have no HCAD code. `data/boundary-sources.yaml` names each one's official layer, the exact features that belong to it, its published area and sample points. Fetch the file with the `curl` line there, then dry-run it (add `--source-url <source_url>` and `--apply` to load it, after `npm run seed:bodies`):
+
+```sh
+npm run load:boundaries -- --input tmp/scratch/hcad/NHCRWA_Boundary.geojson --layer NHCRWA_Boundary --source-year 2026
+npm run load:boundaries -- --input tmp/scratch/hcad/HGSD_WaterAuthorities.geojson --layer HGSD_WaterAuthorities --source-year 2023
+npm run load:boundaries -- --input tmp/scratch/hcad/NFBWA_Boundary.geojson --layer NFBWA_Boundary --source-year 2026
+npm run load:boundaries -- --input tmp/scratch/hcad/METRO_Service_Area.geojson --layer METRO_Service_Area --source-year 2026
+```
+
+`--source-year` is the year of `release_updated`. The loader refuses a file with an unreviewed feature, an area more than 1% off, or a sample point on the wrong side. It also turns excluded areas that ArcGIS exports as separate polygons (METRO) back into holes.
 
 ## Apply prerequisites
 

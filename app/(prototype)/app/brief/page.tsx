@@ -144,7 +144,7 @@ export default function Brief() {
           {weekly
             ? weekly.intro
             : t("lede", {
-                bodies: bodies.length,
+                bodies: bodies.filter((b) => !b.regional).length,
                 decisions: decided.length + top.filter((u) => u.type === "decision").length,
                 chances: commentable.length,
                 who: who || t("resident"),
@@ -360,14 +360,6 @@ function deadlineGroups(d: CalendarDay) {
     else groups.set(x.at, { at: x.at, count: 1, title: x.title, first: x.update })
   }
   return [...groups.values()]
-}
-
-/** "Harris County Commissioners Court" -> "Commissioners Court", so a calendar cell fits one line. */
-function shortBody(name: string) {
-  return name
-    .replace(/^(Harris County|Houston|City of Houston)\s+/i, "")
-    .replace(/\s+Board of (Managers|Trustees)$/i, " board")
-    .replace(/\s+District$/i, "")
 }
 
 /**

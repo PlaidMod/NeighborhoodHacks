@@ -22,6 +22,12 @@ function when(iso: string, lang: Lang) {
   return lang === "en" ? d.toFormat("ccc, LLL d, h:mm a") : d.toFormat("ccc d 'de' LLL, h:mm a")
 }
 
+/** The day only: the protest deadline has no set hour. */
+function whenDay(iso: string, lang: Lang) {
+  const d = DateTime.fromISO(iso, { setZone: true }).setZone(ZONE).setLocale(lang === "en" ? "en-US" : "es-US")
+  return lang === "en" ? d.toFormat("ccc, LLL d") : d.toFormat("ccc d 'de' LLL")
+}
+
 export type DeadlineInput = {
   registration_closes_at?: string | null
   registration_opens_at?: string | null
@@ -94,8 +100,9 @@ export function reminderSentence(rule: ReminderRule, a: { title: string; at: str
       es: period(`La inscripción para hablar sobre "${t}" cierra el ${at}`),
     },
     protest_deadline: {
-      en: period(`Your deadline to protest your home's appraised value is ${at}`),
-      es: period(`Tu fecha límite para protestar el valor de tasación de tu casa es el ${at}`),
+      // Tax Code 41.44(a)(1): the later of the two dates, so a notice mailed late means a later deadline.
+      en: `The deadline to protest your home's appraised value is ${whenDay(a.at, lang)}, or 30 days after HCAD mailed your notice, whichever is later. Check the date on your notice.`,
+      es: `La fecha límite para protestar el valor de tasación de tu casa es el ${whenDay(a.at, lang)} o 30 días después de que HCAD envió tu aviso por correo, lo que ocurra más tarde. Revisa la fecha de tu aviso.`,
     },
   }
   return lines[rule][lang]

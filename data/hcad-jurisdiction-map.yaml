@@ -22,6 +22,12 @@ mappings:
   - code: '045'
     source_name: LONE STAR COLLEGE SYSTEM DISTRICT
     body_id: lone_star_board
+  - code: '046'
+    source_name: LEE JR COLLEGE DISTRICT
+    body_id: lee_college_board
+  - code: '047'
+    source_name: SAN JACINTO JR COLLEGE DISTRICT
+    body_id: san_jacinto_college_board
   - code: '048'
     source_name: HOUSTON CITY COLLEGE
     body_id: hcc_board

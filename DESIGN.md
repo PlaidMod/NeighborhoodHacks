@@ -1,18 +1,14 @@
 # ShowUp HTX design system
 
-> **Read this first (Oct 19, 2026).** This file was copied from the old test prototype in `web/`. Its tokens, type, spacing, radius, motion, icons, accessibility, voice and neutrality rules apply to the real app at the repo root. These parts describe the prototype and are replaced by `Project_Plan.md` and `Technical_Implementation_Plan.md`:
-> - **Update, Oct 20, 2026:** the prototype's screens were moved into the root app under `/app/*` and `/start` (`app/(prototype)/`), so **§2 routes and §5, §7 and §8 patterns describe live screens again.** The items below still hold where the plan differs (stakes, tier names, privacy).
-> - **§2** (prototype routes) and **§8** (prototype page patterns).
-> - **§3** "Government body colors" and "Dev palette picker". Body colors now live in `BODY_STYLE` in `components/civic.tsx`, keyed by the plan's body types; the palette picker wasn't carried over.
-> - **§5** shell and dashboard grids; **§7** stat card, date tile and story sheet.
-> - **§9** personas. The plan has four stakes: student, parent, renter and homeowner.
-> - **§10** tier names. The plan uses `sms | weekly | timeline`; `TierPill` shows "Urgent" for `sms` only.
-> - **§14** file paths and the address-storage rule. The plan now permits storing a street address only in the reader's browser profile; it is not stored by the server or synced to an account, and signing out clears it. Paths are now `components/`, `lib/` and `app/` at the root.
-> - The "Live reference" link points to the prototype. The real app is https://showup-htx-six.vercel.app.
+> **Where this guide differs from the app.** It was written for the prototype in `web/`, whose screens now live at the repo root, so its rules and page patterns describe live screens. Where it disagrees with `Project_Plan.md` or `Technical_Implementation_Plan.md`, the plan wins:
+> - **Stakes (§9):** the plan has four: student, parent, renter and homeowner. The prototype's types also have `voter`.
+> - **Tiers (§10):** the plan uses `sms | weekly | timeline`. The prototype's `urgent | digest | timeline` remain in `lib/prototype/types.ts`. The shared `TierPill` shows "Urgent" for `sms` only.
+> - **Alerts:** they go out as browser notifications, and texting is off. Don't write new copy that promises a text.
+> - **Body colors (§3):** screens on real data use `BODY_STYLE` in `components/civic.tsx`, keyed by the plan's body types. Screens on demo data use `KIND_STYLE` in `components/prototype/civic.tsx`.
 
 The rules for how ShowUp looks, reads, and behaves. Read this before you add a page, a component, or a line of copy. If something you need isn't covered here, copy the closest existing pattern and raise it with the team so we can add it.
 
-**Live reference:** https://showup-htx.vercel.app
+**Live app:** https://showup-htx-six.vercel.app
 **Stack:** Next.js (App Router) · Tailwind CSS v4 · shadcn/ui (Radix, Nova preset) · lucide-react icons
 
 ---
@@ -67,7 +63,7 @@ The visual language combines three reference designs. Copy their rules, not thei
 
 ### Palette: Faded Americana
 
-All colors are CSS variables in `src/app/globals.css` and are exposed as Tailwind utilities (`bg-denim`, `text-brick-deep`, and so on). **Never write a hex value in a component.** If you need a new color, add a token to `globals.css` and to this table.
+All colors are CSS variables in `app/globals.css` and are exposed as Tailwind utilities (`bg-denim`, `text-brick-deep`, and so on). **Never write a hex value in a component.** If you need a new color, add a token to `globals.css` and to this table.
 
 **Four base colors drive the palette:** accent (`--brick`), paper (`--surface`), primary (`--denim`), and ink (`--ink`). The `-deep` and `-soft` shades, `--canvas`, `--line`, `--muted`, `--muted-foreground`, and `--border` derive from them with `color-mix()`. Edit the bases; never hand-set a derived shade. White cards and semantic body-kind colors remain consistent between palettes. The hex values below are reference values for the default direction; derived shades are defined in CSS.
 
@@ -106,7 +102,7 @@ All colors are CSS variables in `src/app/globals.css` and are exposed as Tailwin
 
 ### Government body colors
 
-Each kind of governing body has a fixed color and icon, defined in `KIND_STYLE` in `src/components/civic.tsx`. Always use `<BodyIcon kind=… />` or `KIND_STYLE`. Don't pick colors for bodies by hand.
+Each kind of governing body has a fixed color and icon, defined for demo data in `KIND_STYLE` in `components/prototype/civic.tsx`. Always use `<BodyIcon kind=… />` or `KIND_STYLE`. Don't pick colors for bodies by hand.
 
 | Kind | Tile | Dot/bar | Icon |
 |---|---|---|---|
@@ -133,17 +129,6 @@ Each kind of governing body has a fixed color and icon, defined in `KIND_STYLE` 
 | ⚠️ muted on canvas | 4.4, so don't do this |
 
 These ratios are for the default palette. If you change a base color, re-check them.
-
-### Dev palette picker
-
-`src/components/dev-palette.tsx` adds a floating **Palette** button so the team can try color schemes live. Preset values and validation live in `src/lib/palette.ts`; components use tokens only.
-
-- **Where it shows:** automatically in `npm run dev`. On the deployed site, add `?dev=1` to any URL. It remembers this in localStorage, and `?dev=0` turns it off.
-- **What it does:** four pickers (Accent, Paper, Primary, Ink) update root tokens instantly, with transitions suppressed during a swap. Six presets: Americana, Old Glory, Bayou, Space City, Newsprint, Field notes. A check and pressed state identify the selected preset. Valid colors persist between pages and reloads; invalid partial hex edits never reach CSS or storage. Old three-color settings are migrated.
-- **Contrast:** shows WCAG small-text checks for body on paper and white on primary, accent, and ink. This is not a whole-page accessibility certification; inspect muted text, tints, and other semantic colors before publishing. These presets target light surfaces, not dark mode.
-- **Making a palette permanent:** click **Copy CSS**, paste the complete root block's four declarations into the existing `:root` in `globals.css`, and re-check contrast. Clipboard failures reveal selectable CSS instead of reporting success.
-- **Reset:** restores the shipped defaults and clears saved colors. Escape or outside click closes the keyboard-accessible popover and returns focus to its trigger. On mobile, the panel fits the viewport and scrolls independently.
-- **Rules:** this is a team preview tool; never link to it from product navigation. Palette definitions are the exception to the no-hex rule. Core shades keep deriving from the four bases.
 
 ---
 
@@ -207,8 +192,8 @@ canvas (#ECE7DF, p-2 md:p-3)
           └── cards  bg-white rounded-[24px] p-5 md:p-6
 ```
 
-- New app pages go in `src/app/app/<name>/page.tsx` and automatically get this shell from `src/app/app/layout.tsx`.
-- The sidebar becomes a left `Sheet` below `lg`. Add new nav items to `MENU` or `GENERAL` in `src/components/app-shell.tsx`, not anywhere else.
+- New app pages go in `app/(prototype)/app/<name>/page.tsx` and automatically get this shell from `app/(prototype)/app/layout.tsx`.
+- The sidebar becomes a left `Sheet` below `lg`. Add new nav items to `MENU` or `GENERAL` in `components/prototype/app-shell.tsx`, not anywhere else.
 - Every page starts with `pt-4`, then the page title and a one-line description in `text-muted-foreground`.
 
 ### Spacing scale
@@ -269,7 +254,7 @@ Each one is allowed only where it's already used:
 
 ## 7. Components
 
-Shared building blocks live in `src/components/civic.tsx`. shadcn primitives live in `src/components/ui/`. **Reuse before you build.**
+Shared building blocks live in `components/civic.tsx`. shadcn primitives live in `components/ui/`. **Reuse before you build.**
 
 ### Button (`@/components/ui/button`)
 
@@ -388,7 +373,7 @@ Use `toast.success("Comment copied")` from `sonner` for confirmations of quiet a
 
 - **Lead with the decision, then the impact.** "Board to vote on closing or merging 9 under-enrolled campuses," not "Important school board meeting."
 - **Use numbers people can feel:** "+$4.10/mo," "$2,520 a year on a $300K home," "37 votes." Avoid percentages without a base.
-- **Write "why it matters" in second person** and keep it concrete: "Decides when your summer ends." Write one line per persona in `why` (see `src/lib/data/updates.ts`).
+- **Write "why it matters" in second person** and keep it concrete: "Decides when your summer ends." Write one line per persona in `why` (see `lib/prototype/updates.ts`).
 - **Explain jargon the first time it appears on a screen:** "MUD (a small district that provides your water and sets its own tax)."
 - **Buttons are verb first, 1–4 words:** "Draft my comment," "Turn on alerts," "Check my eligibility." Never use "Submit," "Click here," or "OK."
 - **Use contractions.** "You'll," "don't," "it's."
@@ -398,7 +383,7 @@ Use `toast.success("Comment copied")` from `sonner` for confirmations of quiet a
 
 ### Dates and times
 
-Use the helpers in `src/lib/format.ts`, and never format dates inline.
+On prototype screens, use the helpers in `lib/prototype/format.ts`, and never format dates inline.
 
 | Helper | Output | Use |
 |---|---|---|
@@ -483,28 +468,16 @@ Motion explains change. It's never decoration.
 ### Where things live
 
 ```
-src/
-  app/
-    page.tsx                landing
-    start/                  onboarding (address → persona → stack)
-    app/                    the signed-in experience (gets the shell)
-      page.tsx              A · dashboard
-      timeline/             B · feed
-      brief/                C · bento brief
-      districts/[id]/       body detail
-      speak/                comment drafter
-      vote/  alerts/
-  components/
-    ui/                     shadcn primitives (restyled: pill buttons, 24px cards)
-    dev-palette.tsx         dev-only palette studio
-    civic.tsx               Logo, LogoMark, BodyIcon, Chip, TierPill, ArrowCircle, Panel, SectionTitle, KIND_STYLE, TYPE_ICON
-    app-shell.tsx           sidebar, top bar, search, alerts popover
-    story-sheet.tsx         useStory() + the update detail sheet
-    address-form.tsx
-  lib/
-    data/                   types, ZIP lookup, bodies, update generators (mock "engine")
-    profile.tsx             ProfileProvider, useProfile, useMarkDone, useNow
-    format.ts               dates, money, persona and topic labels, APP_NAME
+app/
+  (public)/                 public pages: landing, results, weekly, bodies, speak-up, alerts
+  (prototype)/start/        onboarding (address, stake, governments)
+  (prototype)/app/          the app shell's screens: dashboard, timeline, brief, districts, speak, vote, alerts
+components/
+  ui/                       shadcn primitives (restyled: pill buttons, 24px cards)
+  civic.tsx                 shared pieces, keyed by the plan's body types
+  prototype/                app-shell, story-sheet, address-form, sign-out-form, demo-data civic.tsx
+lib/
+  prototype/                types, demo data, live.ts (real data mapping), profile.tsx, format.ts
 ```
 
 ### Rules
@@ -513,7 +486,7 @@ src/
 - **Compose with `cn()`** from `@/lib/utils` to merge classes.
 - **Add shadcn components with** `npx shadcn@latest add <name>`, then restyle them to match this guide (pill buttons, 24px cards, no ring borders on cards).
 - **Read "now" with `useNow()`**, not `Date.now()` in render. The React compiler lint rule rejects impure render code.
-- **Data stays in `src/lib/data/`.** Pages never hard-code meetings or bodies. A new body kind needs a `BodyKind`, a `KIND_STYLE` entry, a `KIND_LABEL`, and an update generator in `MAKERS`.
+- **Demo data stays in `lib/prototype/`.** Pages never hard-code meetings or bodies. A new body kind needs a `BodyKind`, a `KIND_STYLE` entry, a `KIND_LABEL`, and an update generator in `MAKERS`.
 - **Client-only state** (profile, saved items) lives in `ProfileProvider` and localStorage. Don't add new storage keys without a reason, and never store a street address anywhere except the profile. Every sign-out button uses `SignOutForm` (`components/prototype/sign-out-form.tsx`), which clears it.
 - Run `npm run lint` and `npx tsc --noEmit` before you open a PR. Both must pass clean.
 
@@ -526,7 +499,7 @@ Copy this into your PR description and check each item.
 ```
 Design
 - [ ] Uses existing components (Panel, Chip, TierPill, BodyIcon, Button variants) before new ones
-- [ ] Components use tokens; preset values live in lib/palette.ts; core shades derive from the four bases
+- [ ] Components use tokens; core shades derive from the four bases
 - [ ] No font besides Geist (font-headline and font-news are Geist too)
 - [ ] Brick is used only for urgent / speak-up / errors; one primary button per view
 - [ ] Radius nests 28 → 24 → 16; cards have no resting shadow

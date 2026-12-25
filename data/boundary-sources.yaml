@@ -35,3 +35,118 @@
     - name: HCAD_Water_Districts
       allowed_body_types: [mud]
       source_code_field: code
+# Regional water authorities and METRO (remaining-bodies plan, Phases D and E): non-taxing, so GIS is authoritative (tech plan §5).
+# Each body lists its exact source features. square_miles is the source's own area figure. The sample points are Census
+# geocodes of public buildings, or points inside a county (HCAD_MUD) district polygon, checked Dec 22, 2026.
+# Fetch each file already reprojected, into tmp/scratch/hcad/<layer name>.geojson:
+#   curl -o tmp/scratch/hcad/<layer name>.geojson "<source_url>/query?where=1%3D1&outFields=*&outSR=4326&f=geojson"
+# The authority's own layer, used by its public "Find My Water Provider" map. The City of Houston's copy agrees on every point below.
+- id: nhcrwa-boundary
+  source_url: https://services7.arcgis.com/J4DUhTE5Ib36d1gd/arcgis/rest/services/NHCRWA_boundary/FeatureServer/3
+  dictionary_url: https://services7.arcgis.com/J4DUhTE5Ib36d1gd/arcgis/rest/services/NHCRWA_boundary/FeatureServer/3
+  verified_on: '2026-12-22'
+  release_updated: '2026-04-08'
+  source_crs: EPSG:2278
+  output_crs: EPSG:4326
+  layers:
+    - name: NHCRWA_Boundary
+      allowed_body_types: [water_authority]
+      source_code_field: OBJECTID
+      bodies:
+        - body_id: nhcrwa
+          features: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11']
+          square_miles: 345.55
+          sample_points:
+            - { name: Klein ISD administration, longitude: -95.5331, latitude: 30.0474, inside: true }
+            - { name: Tomball City Hall, longitude: -95.6166, latitude: 30.096, inside: true }
+            - { name: Jersey Village City Hall, longitude: -95.5687, latitude: 29.8835, inside: true }
+            - { name: Houston City Hall, longitude: -95.3695, latitude: 29.7607, inside: false }
+            - { name: Katy City Hall, longitude: -95.8232, latitude: 29.7874, inside: false }
+            - { name: Harris County MUD 200 (Central Harris member), longitude: -95.4358, latitude: 29.9757, inside: false }
+# Harris-Galveston Subsidence District, "compiled from the respective Water Authorities". Fetch with
+# where=NAME IN ('WHCRWA','CHCRWA'): other authorities' polygons fall outside the loader's Houston-area bounds.
+# West Harris features 38, 39 and 42 (Humble, Greenspoint) aren't on the authority's own Aug 2026 boundary map, and the rest
+# match it: https://www.whcrwa.com/wp-content/uploads/2026/10/WHCRWA-Boundary.pdf. Central Harris matches the county polygons
+# of the 11 districts on https://www.chcrwa.com/member-districts/.
+- id: hgsd-water-authorities
+  source_url: https://services8.arcgis.com/7yRcAUzp7kyx5Z0i/arcgis/rest/services/WaterAuthorities/FeatureServer/0
+  dictionary_url: https://services8.arcgis.com/7yRcAUzp7kyx5Z0i/arcgis/rest/services/WaterAuthorities/FeatureServer/0
+  verified_on: '2026-12-22'
+  release_updated: '2023-10-16'
+  source_crs: EPSG:3857
+  output_crs: EPSG:4326
+  layers:
+    - name: HGSD_WaterAuthorities
+      allowed_body_types: [water_authority]
+      source_code_field: OBJECTID
+      excluded_features: ['38', '39', '42']
+      bodies:
+        - body_id: whcrwa
+          features: ['37', '40', '41']
+          square_miles: 224.84
+          sample_points:
+            - { name: Katy City Hall, longitude: -95.8232, latitude: 29.7874, inside: true }
+            - { name: Houston City Hall, longitude: -95.3695, latitude: 29.7607, inside: false }
+            - { name: Klein ISD administration, longitude: -95.5331, latitude: 30.0474, inside: false }
+            - { name: Jersey Village City Hall, longitude: -95.5687, latitude: 29.8835, inside: false }
+            - { name: Cinco MUD 6 (North Fort Bend), longitude: -95.73, latitude: 29.737, inside: false }
+        - body_id: chcrwa
+          features: ['43']
+          square_miles: 7.64
+          sample_points:
+            - { name: Harris County MUD 200 (member district), longitude: -95.4358, latitude: 29.9757, inside: true }
+            - { name: Harris County MUD 33 (member district), longitude: -95.459, latitude: 29.945, inside: true }
+            - { name: Harris County MUD 217 (member district), longitude: -95.4593, latitude: 29.9597, inside: true }
+            - { name: Houston City Hall, longitude: -95.3695, latitude: 29.7607, inside: false }
+            - { name: Klein ISD administration, longitude: -95.5331, latitude: 30.0474, inside: false }
+# The "NFBWA Boundary" layer of the map linked from nfbwa.com. It shows no edit date, so release_updated is the day it was
+# fetched. Only about 1.8 of its 141 square miles are in Harris County; the lookup refuses addresses in other counties.
+- id: nfbwa-boundary
+  source_url: https://utility.arcgis.com/usrsvcs/servers/ec1639591e7e46a5849d6b49a3d386c4/rest/services/External_Client/NFBWA_Surface_Connections/MapServer/1
+  dictionary_url: https://utility.arcgis.com/usrsvcs/servers/ec1639591e7e46a5849d6b49a3d386c4/rest/services/External_Client/NFBWA_Surface_Connections/MapServer/1
+  verified_on: '2026-12-22'
+  release_updated: '2026-12-22'
+  source_crs: EPSG:2278
+  output_crs: EPSG:4326
+  layers:
+    - name: NFBWA_Boundary
+      allowed_body_types: [water_authority]
+      source_code_field: OBJECTID
+      bodies:
+        - body_id: nfbwa
+          features: ['1']
+          square_miles: 140.91
+          sample_points:
+            - { name: Fulshear City Hall (Fort Bend County), longitude: -95.8723, latitude: 29.6953, inside: true }
+            - { name: Cinco MUD 6 (Harris County part), longitude: -95.73, latitude: 29.737, inside: true }
+            - { name: Cinco MUD 9 (Harris County part), longitude: -95.765, latitude: 29.7559, inside: true }
+            - { name: Katy City Hall, longitude: -95.8232, latitude: 29.7874, inside: false }
+            - { name: Houston City Hall, longitude: -95.3695, latitude: 29.7607, inside: false }
+# METRO's own layer: "the area within which METRO may collect sales tax". Its GeoJSON export turns the excluded areas into
+# separate polygons; the loader makes them holes again. Member cities: ridemetro.org/about/plans-projects/referendum-archive.
+- id: metro-service-area
+  source_url: https://services5.arcgis.com/p8QKnlioaN3sruqA/arcgis/rest/services/METRO_transit_layers/FeatureServer/6
+  dictionary_url: https://services5.arcgis.com/p8QKnlioaN3sruqA/arcgis/rest/services/METRO_transit_layers/FeatureServer/6
+  verified_on: '2026-12-22'
+  release_updated: '2026-03-02'
+  source_crs: EPSG:2278
+  output_crs: EPSG:4326
+  layers:
+    - name: METRO_Service_Area
+      allowed_body_types: [metro]
+      source_code_field: OBJECTID
+      bodies:
+        - body_id: metro
+          features: ['1']
+          square_miles: 1306.84
+          sample_points:
+            - { name: Houston City Hall, longitude: -95.3695, latitude: 29.7607, inside: true }
+            - { name: Bellaire City Hall (member city), longitude: -95.468, latitude: 29.7034, inside: true }
+            - { name: Humble City Hall (member city), longitude: -95.2651, latitude: 29.9989, inside: true }
+            - { name: Katy City Hall (member city), longitude: -95.8232, latitude: 29.7874, inside: true }
+            - { name: Pasadena City Hall (not a member), longitude: -95.1962, latitude: 29.6941, inside: false }
+            - { name: Baytown City Hall (not a member), longitude: -94.9968, latitude: 29.7284, inside: false }
+            - { name: Deer Park City Hall (not a member), longitude: -95.1172, latitude: 29.6896, inside: false }
+            - { name: Tomball City Hall (not a member), longitude: -95.6166, latitude: 30.096, inside: false }
+            - { name: Jersey Village City Hall (not a member), longitude: -95.5687, latitude: 29.8835, inside: false }
+            - { name: Harris County MUD 342 (excluded area), longitude: -95.2, latitude: 29.93, inside: false }

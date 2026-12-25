@@ -44,9 +44,9 @@ describe('notification wording', () => {
     expect(reminderNotice('registration_closes', a, 'es').body).toBe(
       'La inscripción para hablar sobre "Public hearing on water rates" cierra el lun 19 de oct, 3:00 p.m.',
     )
-    expect(reminderNotice('protest_deadline', { ...a, body: 'HCAD', title: '' }, 'en')).toMatchObject({
+    expect(reminderNotice('protest_deadline', { ...a, body: 'HCAD', title: '', at: '2027-05-15T23:59:59-05:00' }, 'en')).toMatchObject({
       title: 'HCAD',
-      body: "Your deadline to protest your home's appraised value is Mon, Oct 19, 3:00 PM.",
+      body: "The deadline to protest your home's appraised value is Sat, May 15, or 30 days after HCAD mailed your notice, whichever is later. Check the date on your notice.",
     })
   })
 

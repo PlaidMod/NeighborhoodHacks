@@ -65,7 +65,7 @@ export default function Home() {
           hero
           dataOnboarding="dashboardOverview"
           label="Your local governments"
-          value={bodies.length}
+          value={bodies.filter((b) => !b.regional).length}
           note={mud ? `Including ${mud.short}, a utility district` : "See what each one controls"}
         />
         <StatCard

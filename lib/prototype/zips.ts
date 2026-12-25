@@ -145,7 +145,8 @@ export const DEMO_ADDRESSES = [
   { label: "3100 Cleburne St, Houston, TX 77004", hint: "Third Ward · HISD" },
   { label: "12014 Fallbrook Dr, Houston, TX 77065", hint: "Unincorporated · MUD · Cy-Fair" },
   { label: "8800 Bellaire Blvd, Houston, TX 77036", hint: "Gulfton · renters" },
-  { label: "2400 Cinco Ranch Blvd, Katy, TX 77494", hint: "Fort Bend · MUD · Katy ISD" },
+  // /start sends these through the real lookup, so each must be in Harris County (Bridgeland HS).
+  { label: "10707 Mason Rd, Cypress, TX 77433", hint: "Bridgeland · MUD · Cy-Fair ISD" },
   { label: "1500 Heights Blvd, Houston, TX 77008", hint: "The Heights" },
 ]
 

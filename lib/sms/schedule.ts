@@ -32,6 +32,9 @@ export function enqueueItemAlerts(item: ItemForAlerts, followers: AlertUser[], n
     .map((u) => ({ user_id: u.id, item_id: item.item_id, rule: item.rule_fired!, scheduled_for: at }))
 }
 
+/** The end of a `deadlines` row's day (a plain date) in Central time. Read as UTC, it would land on the day before. */
+export const deadlineAt = (date: string) => DateTime.fromISO(date, { zone: ZONE }).endOf("day").toISO()!
+
 export type RegistrationWindow = { opens_at?: string | null; closes_at?: string | null }
 
 /**

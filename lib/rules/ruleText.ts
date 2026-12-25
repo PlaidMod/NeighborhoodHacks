@@ -93,12 +93,12 @@ export const RULE_TEXT: Record<AlertRule, Record<Lang, { title: string; why: str
   },
   protest_deadline: {
     en: {
-      title: "Your property tax protest deadline is in 7 days",
-      why: "You told us you own your home. This is the last week to protest your home's appraised value with HCAD.",
+      title: "The usual property tax protest deadline is in 7 days",
+      why: "You told us you own your home. You can protest its appraised value with HCAD until May 15, or until 30 days after your notice was mailed, whichever is later. If your notice came late, you may have more time.",
     },
     es: {
-      title: "Tu fecha límite para protestar el avalúo es en 7 días",
-      why: "Nos dijiste que eres dueño de tu casa. Esta es la última semana para protestar el valor de tasación de tu casa ante HCAD.",
+      title: "La fecha límite habitual para protestar el avalúo es en 7 días",
+      why: "Nos dijiste que eres dueño de tu casa. Puedes protestar su valor de tasación ante HCAD hasta el 15 de mayo o hasta 30 días después de que te enviaron el aviso por correo, lo que ocurra más tarde. Si tu aviso llegó tarde, es posible que tengas más tiempo.",
     },
   },
 }

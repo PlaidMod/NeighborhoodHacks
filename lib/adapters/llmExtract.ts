@@ -2,7 +2,7 @@ import { DateTime } from 'luxon';
 import { z } from 'zod';
 import type { Adapter, AdapterDocument, AdapterResult, Item, Meeting, RunMode, SourceConfig } from './types';
 import { PDF_TIMEOUT_MS, getBytes, type HttpOptions } from './http';
-import { DiscoveryConfigSchema, discover, downloadUrl, type DiscoveredDoc } from './discover';
+import { DiscoveryConfigSchema, discover, downloadUrl, saysCancelled, type DiscoveredDoc } from './discover';
 import { getPdfText, type PdfText } from './pdfText';
 import { runMinutesResults } from './minutes';
 import {
@@ -70,6 +70,17 @@ export function inventedDollarFigures(text: string, fullText: string): string[] 
 /** Safe for logs: a quote with any private name removed. */
 const logQuote = (q: string) => JSON.stringify(redactText(q).text.slice(0, 120));
 
+/** What the index page says about a document's meeting. */
+type LinkFacts = Pick<DiscoveredDoc, 'date' | 'type' | 'says_regular' | 'shares_date' | 'cancelled'> & { text?: string };
+
+/** The type the listing names, or undefined when it names none (the agenda decides then). */
+const listedType = (link: Pick<LinkFacts, 'type' | 'says_regular'> | undefined): Meeting['type'] | undefined =>
+  link?.type === 'special' ? 'special' : link?.says_regular ? 'regular' : undefined;
+
+/** Whether the listing, link text or file name marks the meeting cancelled. */
+const listedStatus = (url: string, link?: Pick<LinkFacts, 'cancelled' | 'text'>): Meeting['status'] =>
+  link?.cancelled || saysCancelled(safeDecode(url)) || saysCancelled(link?.text ?? '') ? 'cancelled' : 'scheduled';
+
 export type BuildContext = {
   source_id: string;
   body_id: string;
@@ -79,7 +90,7 @@ export type BuildContext = {
   scanned: boolean;
   now: Date;
   /** Date and type from the index link (trusted over the LLM's date). */
-  link?: Pick<DiscoveredDoc, 'date' | 'type'>;
+  link?: LinkFacts;
   /** Meeting already known from structured data (PrimeGov): its fields win, only items are used. */
   known?: Meeting;
   default_time?: string;
@@ -93,6 +104,12 @@ export type BuildResult = {
   total: number;
   dropped: number;
 };
+
+/**
+ * The meeting ID for an index link: source + date. A special meeting that shares its date with a
+ * regular one gets its own ID; the regular meeting, or a date's only meeting, keeps the plain one.
+ */
+export const linkMeetingId = (sourceId: string, date: string, sharesDate?: boolean) => sha1(sourceId + date + (sharesDate ? ':special' : ''));
 
 const localDate = (iso: string) => DateTime.fromISO(iso, { setZone: true }).setZone(ZONE).toFormat('yyyy-MM-dd');
 
@@ -121,11 +138,11 @@ function meetingFrom(ext: Extraction['meeting'] | undefined, ctx: BuildContext, 
     time = ctx.default_time;
   }
   const meeting: Meeting = {
-    external_id: sha1(ctx.source_id + date),
+    external_id: linkMeetingId(ctx.source_id, date, ctx.link?.shares_date),
     body_id: ctx.body_id,
     date: toChicagoIso(date, time),
-    type: ctx.link?.type === 'special' || ext?.type === 'special' ? 'special' : 'regular',
-    status: /cancel+ed/i.test(safeDecode(ctx.url)) ? 'cancelled' : 'scheduled',
+    type: listedType(ctx.link) ?? (ext?.type === 'special' ? 'special' : 'regular'),
+    status: listedStatus(ctx.url, ctx.link),
     agenda_url: ctx.url,
   };
   const cq = ext?.comment_instructions_quote?.trim();
@@ -221,7 +238,7 @@ export type ExtractInput = {
   url: string;
   pdf: Uint8Array;
   text: PdfText;
-  link?: Pick<DiscoveredDoc, 'date' | 'type'>;
+  link?: LinkFacts;
   known?: Meeting;
   default_time?: string;
   llm: LlmClient;
@@ -291,13 +308,13 @@ const safeDecode = (url: string) => {
 };
 
 /** Meeting from the index link alone (used when no LLM key is configured). */
-export function meetingFromLink(sourceId: string, bodyId: string, doc: Pick<DiscoveredDoc, 'date' | 'type' | 'url'>, defaultTime?: string): Meeting {
+export function meetingFromLink(sourceId: string, bodyId: string, doc: Pick<DiscoveredDoc, 'date' | 'type' | 'url' | 'shares_date' | 'cancelled'> & { text?: string }, defaultTime?: string): Meeting {
   return {
-    external_id: sha1(sourceId + doc.date),
+    external_id: linkMeetingId(sourceId, doc.date, doc.shares_date),
     body_id: bodyId,
     date: toChicagoIso(doc.date, defaultTime),
     type: doc.type,
-    status: /cancel+ed/i.test(safeDecode(doc.url)) ? 'cancelled' : 'scheduled',
+    status: listedStatus(doc.url, doc),
     agenda_url: doc.url,
   };
 }
@@ -332,6 +349,7 @@ export function createLlmExtractAdapter(deps: LlmExtractDeps = {}): Adapter {
           discovery: minutesIndex
             ? { ...cfg, index_url: minutesIndex, link_pattern: String(cfg.minutes_link_pattern ?? '(?i)minutes'), follow_notice_page: false }
             : undefined,
+          sharesDate: (m) => m.external_id === linkMeetingId(source.id, localDate(m.date), true),
           tolerance_days: typeof cfg.minutes_date_tolerance_days === 'number' ? cfg.minutes_date_tolerance_days : 0,
           window: { from: window.from, to: new Date(Math.min(window.to.getTime(), now.getTime())) },
           llm,
@@ -352,10 +370,45 @@ export function createLlmExtractAdapter(deps: LlmExtractDeps = {}): Adapter {
       }
       result.warnings.push(...found.warnings);
 
+      // A meeting stored under a special meeting's own ID keeps it, even if the regular agenda beside it is
+      // taken down or the listing now calls it regular.
+      for (const d of found.docs) {
+        const taken = found.docs.some((o) => o !== d && o.date === d.date && o.shares_date);
+        if (!taken && prev?.itemMeetings?.[d.url] === linkMeetingId(source.id, d.date, true)) d.shares_date = true;
+      }
+      // Items stored under another ID (a special meeting posted before the regular one): read it again.
+      const idChanged = (doc: DiscoveredDoc) => {
+        const stored = prev?.itemMeetings?.[doc.url];
+        const plain = linkMeetingId(source.id, doc.date);
+        const own = linkMeetingId(source.id, doc.date, true);
+        return doc.shares_date ? stored === plain : stored === own;
+      };
+
+      const storedMeeting = (doc: DiscoveredDoc) => {
+        const m = prev?.meetings?.find((x) => x.external_id === linkMeetingId(source.id, doc.date, doc.shares_date));
+        return m && { ...m, date: DateTime.fromISO(m.date).setZone(ZONE).toISO({ suppressMilliseconds: true })! };
+      };
+      // An agenda that isn't read in this run (unchanged, unreachable or deferred) can still be marked cancelled,
+      // un-cancelled, regular or special on the listing. Only that changes: the stored time and comment rules came
+      // from reading the agenda, and the link doesn't have them. A listing that names no type leaves it alone.
+      const applyListing = (doc: DiscoveredDoc, agendaUrl?: string) => {
+        const stored = storedMeeting(doc);
+        if (!stored || idChanged(doc)) return;
+        const status = listedStatus(doc.url, doc);
+        const type = listedType(doc) ?? stored.type;
+        if (status === stored.status && type === stored.type) return;
+        result.meetings.push({ ...stored, status, type, agenda_url: agendaUrl ?? stored.agenda_url });
+      };
+      // A cancellation notice posted as its own file often has no time or comment rules: keep the stored ones.
+      const keepStored = (meeting: Meeting, doc: DiscoveredDoc): Meeting => {
+        const stored = meeting.status === 'cancelled' && !idChanged(doc) ? storedMeeting(doc) : undefined;
+        return stored ? { ...stored, ...meeting, date: stored.date } : meeting;
+      };
+
       const fetchText = async (doc: DiscoveredDoc) => {
         const bytes = await getBytes(downloadUrl(doc.url), http);
         const hash = documentContentHash(bytes);
-        if (prev?.documentHashes[doc.url] === hash) return { bytes, hash, unchanged: true as const };
+        if (prev?.documentHashes[doc.url] === hash && !idChanged(doc)) return { bytes, hash, unchanged: true as const };
         const text = await pdfText(bytes);
         result.documents.push({ url: doc.url, fetched_at: stamp(), content_hash: hash, raw: text.text, kind: 'pdf_text' });
         return { bytes, hash, text, unchanged: false as const };
@@ -379,6 +432,7 @@ export function createLlmExtractAdapter(deps: LlmExtractDeps = {}): Adapter {
         if (llm && extracted >= cap) {
           const n = found.docs.length - index;
           result.warnings.push(`deferred: ${n} agenda document${n === 1 ? '' : 's'} for the next run (max_llm_docs ${cap})`);
+          for (const d of found.docs.slice(index)) applyListing(d);
           break;
         }
         let fetched: Awaited<ReturnType<typeof fetchText>>;
@@ -386,11 +440,15 @@ export function createLlmExtractAdapter(deps: LlmExtractDeps = {}): Adapter {
           fetched = await fetchText(doc);
         } catch (e) {
           result.warnings.push(`${doc.url}: fetch failed: ${(e as Error).message}`);
+          applyListing(doc);
           continue;
         }
-        if (fetched.unchanged) continue; // D11: same content_hash as last run
+        if (fetched.unchanged) {
+          applyListing(doc, doc.url); // D11: same content_hash as last run, so the agenda isn't read again
+          continue;
+        }
         if (!llm) {
-          result.meetings.push(meetingFromLink(source.id, bodyId, doc, cfg.default_time));
+          result.meetings.push(keepStored(meetingFromLink(source.id, bodyId, doc, cfg.default_time), doc));
           continue;
         }
         extracted++;
@@ -400,7 +458,7 @@ export function createLlmExtractAdapter(deps: LlmExtractDeps = {}): Adapter {
           url: doc.url,
           pdf: fetched.bytes,
           text: fetched.text,
-          link: { date: doc.date, type: doc.type },
+          link: { date: doc.date, type: doc.type, says_regular: doc.says_regular, text: doc.text, shares_date: doc.shares_date, cancelled: doc.cancelled },
           default_time: cfg.default_time,
           llm,
           models,
@@ -409,7 +467,7 @@ export function createLlmExtractAdapter(deps: LlmExtractDeps = {}): Adapter {
         result.documents.push(...out.documents);
         result.warnings.push(...out.warnings);
         if (out.meeting) {
-          result.meetings.push(out.meeting);
+          result.meetings.push(keepStored(out.meeting, doc));
           result.items.push(...out.items);
         }
       }

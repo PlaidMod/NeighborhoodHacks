@@ -11,6 +11,44 @@
       "Flood Control District": flood_control
       "Port of Houston Authority": port_houston
     expected_max_gap_days: 45        # health check (§9 P2-H)
+- id: port_houston_commission        # remaining-bodies Phase A; checked 2026-11-10
+  body_id: port_houston
+  adapter: wp_document_library
+  config:
+    site: https://porthouston.com
+    index_url: https://porthouston.com/about/public-meetings/agendas-minutes/
+    agenda_categories: [316, 318]    # regular-commission-meeting-agendas, special-commission-meeting-agendas
+    minutes_category: 315            # public-meeting-minutes
+    expected_max_gap_days: 45
+# Regional water authorities (checked 2026-12-22). Each page shows only current agendas, so a run sees the next meeting or two.
+# METRO has no source: its agendas are on ridemetro.granicus.com, whose robots.txt disallows all bots.
+- id: nhcrwa                          # supplemental and public-hearing notices share the regular meeting's date
+  body_id: nhcrwa
+  adapter: llm_extract
+  config:
+    index_url: https://www.nhcrwa.com/meetings/
+    link_pattern: '(?i)/uploads/(?!.*(supplemental|public-hearing|minutes|handout)).*agenda.*\.pdf$'
+    date_from: filename
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: whcrwa                          # board only: Design and Finance committee agendas are on the same page
+  body_id: whcrwa
+  adapter: llm_extract
+  config:
+    index_url: https://www.whcrwa.com/meetings/
+    link_pattern: '(?i)/agenda-[\d.]+-whcrwa(-special)?(-\d+)?\.pdf$'
+    date_from: filename
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: chcrwa
+  body_id: chcrwa
+  adapter: llm_extract
+  config:
+    index_url: https://www.chcrwa.com/meetings/
+    link_pattern: '(?i)/uploads/.*agenda.*\.pdf$'
+    date_from: filename
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
 - id: hisd_board
   body_id: hisd_board
   adapter: legistar
@@ -37,6 +75,21 @@
     minutes_index_url: TODO          # verify where Lone Star posts minutes; may be the same page
     minutes_link_pattern: "(?i)minutes"
     expected_max_gap_days: 45
+- id: san_jacinto_college_board      # PDFs on the college's own page, named MM-DD-YY-board-meeting-agenda.pdf (checked Nov 10, 2026)
+  body_id: san_jacinto_college_board
+  adapter: llm_extract
+  config:
+    index_url: https://www.sanjac.edu/about/board-trustees/index.php
+    link_pattern: 'board-meeting-agenda\.pdf$'
+    date_from: filename
+    meeting_type_from_text: { special: "(?i)special" }    # "12-02-26-special-board-meeting-agenda.pdf" (checked Dec 22, 2026)
+    minutes_index_url: https://www.sanjac.edu/about/board-trustees/index.php
+    minutes_link_pattern: 'board-meeting-minutes\.pdf$'
+    expected_max_gap_days: 45
+- id: lee_college_board              # Lee College's agendas page links BoardBook org 747 (checked Nov 10, 2026)
+  body_id: lee_college_board
+  adapter: boardbook
+  config: { org_id: 747, expected_max_gap_days: 45 }
 - id: hcmud_489                       # D25: the demo MUD
   body_id: hcmud_489
   adapter: llm_extract
@@ -263,7 +316,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud24.com/meetings/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-21 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-21 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -273,7 +327,8 @@
   adapter: llm_extract
   config:
     index_url: https://cbcmud.com/meetings
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-21 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-21 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -283,7 +338,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud130.org/meetings/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-21 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-21 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -293,7 +349,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-waller-counties-municipal-utility-district-no-3/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-21 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-21 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -303,7 +360,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-422/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-21 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-21 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -313,7 +371,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-423/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-21 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-21 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -409,7 +468,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-36/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-08 – Regular: Agenda | Minutes<br>"; hcmud36.com stops at Feb 2026
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-08 – Regular: Agenda | Minutes<br>"; hcmud36.com stops at Feb 2026
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -419,7 +479,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-399/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-20 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-20 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -429,7 +490,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-water-control-and-improvement-district-no-164/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-13 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-13 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -439,7 +501,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-491/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-20 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-20 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -449,7 +512,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-434/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-28 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-28 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -459,7 +523,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-576/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-13 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-13 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -469,7 +534,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-570c/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-08 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-08 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -479,7 +545,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-565/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-15 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-15 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -499,7 +566,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/fallbrook-utility-district/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-19 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-19 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -509,7 +577,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-182/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-21 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-21 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -519,7 +588,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-344/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-15 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-15 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -529,7 +599,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-494/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-13 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-13 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -539,7 +610,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/intercontinental-municipal-utility-district/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-09 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-09 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -549,7 +621,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/north-belt-utility-district/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-15 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-15 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -559,7 +632,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county-municipal-utility-district-no-231/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-21 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-21 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -569,7 +643,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county-municipal-utility-district-no-393/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-19 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-19 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -579,7 +654,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/northpointe-water-control-and-improvement-district/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-19 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-19 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -589,7 +665,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/malcomson-road-utility-district/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-19 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-19 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -599,7 +676,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county-municipal-utility-district-no-280/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-19 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-19 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -609,7 +687,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county-municipal-utility-district-no-373/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-19 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-19 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -619,7 +698,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county-municipal-utility-district-no-50/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-19 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-19 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -629,7 +709,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county-municipal-utility-district-no-578/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout: "2026-10-19 – Regular: Agenda | Minutes<br>"
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout: "2026-10-19 – Regular: Agenda | Minutes<br>"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                               # Drive links: the URL is an opaque ID
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1237,6 +1318,7 @@
   config:
     index_url: https://interstatemud.com/interstate-mud/
     link_pattern: "(?i)^(agenda|english)$"               # WordPress site (M14): "2026-10-13: Agenda | Minutes", agenda on Google Drive
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true                                # Drive URLs are opaque IDs
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1380,7 +1462,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-544/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout (M17), as hcmud_36
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout (M17), as hcmud_36
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1390,7 +1473,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-brazoria-counties-municipal-utility-district-no-509/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout (M17), as hcmud_36
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout (M17), as hcmud_36
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1400,7 +1484,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/brazoria-county/brazoria-county-municipal-utility-district-no-23/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout (M17), as hcmud_36
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout (M17), as hcmud_36
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1410,7 +1495,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-421/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout (M17), as hcmud_36
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout (M17), as hcmud_36
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1420,7 +1506,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-fresh-water-supply-district-no-47/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout (M17), as hcmud_36
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout (M17), as hcmud_36
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1430,7 +1517,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.kmmud.org/meetings/
-    link_pattern: "(?i)^agenda$"                          # ABHR layout (M17) on the district's own site, as hcmud_36
+    link_pattern: "(?i)^(agenda|english)$"                          # ABHR layout (M17) on the district's own site, as hcmud_36
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1440,7 +1528,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.remingtonmud1.org/meetings/
-    link_pattern: "(?i)^agenda$"                          # theme:church layout (M18): "2026-10-28 – Regular: Agenda | Minutes<br>", agendas on Drive
+    link_pattern: "(?i)^(agenda|english)$"                          # theme:church layout (M18): "2026-10-28 – Regular: Agenda | Minutes<br>", agendas on Drive
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1450,7 +1539,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.nwhcmud10.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1460,7 +1550,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud502.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1470,7 +1561,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud102.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1480,7 +1572,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud433.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1490,7 +1583,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.lfud.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1500,7 +1594,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.rollingcreekud.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1510,7 +1605,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud230.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1520,7 +1616,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud70.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1530,7 +1627,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.cycreekud.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1540,7 +1638,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud239.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1550,7 +1649,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.millsroadmud.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1560,7 +1660,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud18.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1570,7 +1671,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud173.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1580,7 +1682,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.prestonwoodforestud.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1590,7 +1693,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud162.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1600,7 +1704,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud374.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1610,7 +1715,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.srpud.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1620,7 +1726,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.chimneyhillmud.com/meetings/meeting-documents/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1630,7 +1737,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud172.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1640,7 +1748,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.fryroadmud.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1650,7 +1759,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.cmud.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1660,7 +1770,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud150.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1670,7 +1781,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud264.org/meetings/
-    link_pattern: "(?i)^agenda$"                          # theme:church layout (M19, same as M18)
+    link_pattern: "(?i)^(agenda|english)$"                          # theme:church layout (M19, same as M18)
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1680,7 +1792,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud341.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1690,7 +1803,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.rollingforkpud.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1700,7 +1814,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud156.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1710,7 +1825,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud261.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1720,7 +1836,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.harriscountyud6.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1730,7 +1847,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.westonmud.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1740,7 +1858,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud61.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1750,7 +1869,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hfbmud3.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1760,7 +1880,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.dowdellpud.info/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1770,7 +1891,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud1.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1780,7 +1902,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.cyforestpud.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1790,7 +1913,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.nwhcmud19.org/about-us-meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1800,7 +1924,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud368.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1810,7 +1935,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud367.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1820,7 +1946,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcwcid114.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1831,7 +1958,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud119.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1841,7 +1969,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.fountainheadmud.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1851,7 +1980,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud180.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1861,7 +1991,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcwcid133.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1871,7 +2002,8 @@
   adapter: llm_extract
   config:
     index_url: https://cypresskleinud.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1881,7 +2013,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.nwhcmud6.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1891,7 +2024,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.kleinpud.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1901,7 +2035,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.heatherlochmud.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1911,7 +2046,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.nwhcmud23.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1921,7 +2057,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.rrwmud.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1931,7 +2068,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.northforestmud.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1941,7 +2079,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud26.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1951,7 +2090,8 @@
   adapter: llm_extract
   config:
     index_url: https://northwoodmud1.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1961,7 +2101,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcud15.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1971,7 +2112,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.icmud.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1981,7 +2123,8 @@
   adapter: llm_extract
   config:
     index_url: https://hcwcid96.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -1991,7 +2134,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.pinevillagepud.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2001,7 +2145,8 @@
   adapter: llm_extract
   config:
     index_url: http://www.hcmud120.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2011,7 +2156,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.bissonnetmud.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2021,7 +2167,8 @@
   adapter: llm_extract
   config:
     index_url: http://www.comud.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2031,7 +2178,8 @@
   adapter: llm_extract
   config:
     index_url: http://www.hcmud359.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2041,7 +2189,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.chelfordcitymud.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2051,7 +2200,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.northmissionglenmud.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2061,7 +2211,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.faulkeygullymud.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2071,7 +2222,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud481.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2081,7 +2233,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.sagemeadowud.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2091,7 +2244,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.bcmud28.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2112,7 +2266,8 @@
   adapter: llm_extract
   config:
     index_url: https://srmud.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2122,7 +2277,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.fwsd51.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2133,7 +2289,8 @@
   adapter: llm_extract
   config:
     index_url: http://www.hcmud49.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2143,7 +2300,8 @@
   adapter: llm_extract
   config:
     index_url: http://www.hcmud290.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2153,7 +2311,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud106.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2163,7 +2322,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud450.org/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2173,7 +2333,8 @@
   adapter: llm_extract
   config:
     index_url: http://www.hcmud415.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2183,7 +2344,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.hcmud412.org/about/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2228,6 +2390,7 @@
     expected_max_gap_days: 100
 
 # --- M23 (Infinity Services Avada sites: an "Agendas" h3 section, or year tabs; agendas on Google Drive) ---
+# notice_text, M23 and M24: a tax-hearing or supplemental notice posted for the agenda's date must not replace it (checked Dec 22, 2026)
 - id: hcwcid_145
   body_id: hcwcid_145
   adapter: llm_extract
@@ -2235,6 +2398,7 @@
     index_url: https://www.hcwcid145.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: cypress_hill_mud_1
@@ -2244,6 +2408,7 @@
     index_url: http://www.cypresshillmud1.com/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: '.fusion-tabs-1 .tab-pane a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: hcmud_360
@@ -2253,6 +2418,7 @@
     index_url: https://www.hcmud360.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: hcmud_364
@@ -2262,6 +2428,7 @@
     index_url: https://www.mud364.com/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: hcmud_163
@@ -2271,6 +2438,7 @@
     index_url: https://www.hcmud163.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: hcmud_191
@@ -2280,6 +2448,7 @@
     index_url: https://www.hcmud191.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: hcmud_186
@@ -2289,6 +2458,7 @@
     index_url: https://www.hcmud186.com/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: hcmud_144
@@ -2298,6 +2468,7 @@
     index_url: https://www.hcmud144.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: hcmud_69
@@ -2307,6 +2478,7 @@
     index_url: https://www.hcmud69.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: hcmud_179
@@ -2316,6 +2488,7 @@
     index_url: https://www.hcmud179.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: hcmud_250
@@ -2325,6 +2498,7 @@
     index_url: https://www.hcmud250.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: bilma_pud
@@ -2334,6 +2508,7 @@
     index_url: https://www.bilmapud.com/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: '.fusion-tabs-1 .tab-pane a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: cypresswood_ud
@@ -2343,6 +2518,7 @@
     index_url: https://www.districtdata.org/harris-county/cypresswood-utility-district/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'td:first-child a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: louetta_road_ud
@@ -2352,6 +2528,7 @@
     index_url: https://www.louettarud.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: hcmud_168
@@ -2361,6 +2538,7 @@
     index_url: https://www.mud168.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: grant_road_pud
@@ -2370,6 +2548,7 @@
     index_url: https://www.grantroadpud.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: hcmud_208
@@ -2379,6 +2558,7 @@
     index_url: https://www.harriscountymud208.com/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: hcmud_62
@@ -2388,6 +2568,7 @@
     index_url: https://www.hcmud62.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: hcmud_5
@@ -2397,6 +2578,7 @@
     index_url: https://www.hcmud5.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: nwhcmud_36
@@ -2406,6 +2588,7 @@
     index_url: https://www.nwhcmud36.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 # --- M24 (more Infinity Services sites: M23's "Meeting Agendas" h3 layout; S&K Law district pages: Agendas column) ---
@@ -2416,6 +2599,7 @@
     index_url: https://www.shaslapud.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: hcmud_154
@@ -2425,6 +2609,7 @@
     index_url: https://www.hcmud154.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: bammel_ud
@@ -2434,6 +2619,7 @@
     index_url: https://www.bammelud.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: hcmud_86
@@ -2443,6 +2629,7 @@
     index_url: https://www.hcmud86.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: nwhcmud_20
@@ -2452,6 +2639,7 @@
     index_url: https://www.nwhcmud20.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: hcwcid_91
@@ -2461,6 +2649,7 @@
     index_url: https://www.hcwcid91.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: nwhcmud_22
@@ -2470,6 +2659,7 @@
     index_url: https://www.nwhcmud22.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: hcwcid_136
@@ -2479,6 +2669,7 @@
     index_url: https://www.hcwcid136.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: northwest_park_mud
@@ -2488,6 +2679,7 @@
     index_url: https://www.northwestparkmud.com/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: hcud_14
@@ -2497,6 +2689,7 @@
     index_url: https://www.hcud14.org/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: hcmud_153
@@ -2506,6 +2699,7 @@
     index_url: https://www.hcmud153.com/meetings/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45
 - id: hcmud_551
@@ -2515,6 +2709,7 @@
     index_url: https://www.sklawdistrictdata.org/harris-county/harris-county-municipal-utility-district-no-551/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'td:first-child a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     date_from: link_text
     meeting_type_from_text: { special: "(?i)special|hearing" }
     expected_max_gap_days: 45
@@ -2525,6 +2720,7 @@
     index_url: https://www.sklawdistrictdata.org/harris-county/harris-county-municipal-utility-district-no-44/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'td:first-child a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     date_from: link_text
     meeting_type_from_text: { special: "(?i)special|hearing" }
     expected_max_gap_days: 45
@@ -2535,6 +2731,7 @@
     index_url: https://www.sklawdistrictdata.org/harris-county/mount-houston-road-municipal-utility-district/
     link_pattern: '(?i)drive\.google\.com/file/d/'
     link_selector: 'td:first-child a'
+    notice_text: "(?i)hearing|supplemental|canvass|facilities tour"
     date_from: link_text
     meeting_type_from_text: { special: "(?i)special|hearing" }
     expected_max_gap_days: 75
@@ -2544,7 +2741,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-167/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2554,7 +2752,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-188/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2564,7 +2763,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-531/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2574,7 +2774,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-6/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2584,7 +2785,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/clay-road-municipal-utility-district/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2594,7 +2796,8 @@
   adapter: llm_extract
   config:
     index_url: https://hcmud71.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2604,7 +2807,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-495/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2614,7 +2818,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-538/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2624,7 +2829,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-540/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2634,7 +2840,8 @@
   adapter: llm_extract
   config:
     index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-64/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2644,7 +2851,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.mud365.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2654,7 +2862,8 @@
   adapter: llm_extract
   config:
     index_url: https://www.cornerstonesmud.com/meetings/
-    link_pattern: "(?i)^agenda$"
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
     match_link_text: true
     date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
@@ -2668,5 +2877,673 @@
     match_link_text: true
     link_selector: '.fusion-panel a'
     date_container: '.fusion-panel'
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+# --- M26 (more Off Cinco sites: M25's line layout "2026-12-02 – Regular: Agenda | Minutes", agendas on Drive; some lines link "Agenda (English, Español, …)" instead; each page opened and names its district, checked Dec 22, 2026) ---
+- id: hcmud_480
+  body_id: hcmud_480
+  adapter: llm_extract
+  config:
+    index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-480/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 55
+- id: hcmud_202
+  body_id: hcmud_202
+  adapter: llm_extract
+  config:
+    index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-202/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: nwhcmud_24
+  body_id: nwhcmud_24
+  adapter: llm_extract
+  config:
+    index_url: https://www.nwhcmud24.com/meetings/   # also lists Executive Committee meetings (open to the public) the day before; typed special so they do not read as the regular board meeting
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special|executive" }
+    expected_max_gap_days: 45
+- id: hcmud_530
+  body_id: hcmud_530
+  adapter: llm_extract
+  config:
+    index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-530/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: spring_creek_forest_pud
+  body_id: spring_creek_forest_pud
+  adapter: llm_extract
+  config:
+    index_url: https://www.scfpud.org/meetings/   # reset for 2027: Jan 12 agenda not linked yet; past years move to /meetings/meeting-documents-archives/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hcmud_275
+  body_id: hcmud_275
+  adapter: llm_extract
+  config:
+    index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-275/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hcmud_211
+  body_id: hcmud_211
+  adapter: llm_extract
+  config:
+    index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-211/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 70
+- id: hcmud_233
+  body_id: hcmud_233
+  adapter: llm_extract
+  config:
+    index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-233/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 70
+- id: hcmud_319
+  body_id: hcmud_319
+  adapter: llm_extract
+  config:
+    index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-319/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hcmud_586
+  body_id: hcmud_586
+  adapter: llm_extract
+  config:
+    index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-586/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: harris_waller_counties_mud_12
+  body_id: harris_waller_counties_mud_12
+  adapter: llm_extract
+  config:
+    index_url: https://districtdirectory.org/harris-county/harris-waller-counties-municipal-utility-district-no-12/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: memorial_hills_ud
+  body_id: memorial_hills_ud
+  adapter: llm_extract
+  config:
+    index_url: https://districtdirectory.org/harris-county/memorial-hills-utility-district/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hcmud_400
+  body_id: hcmud_400
+  adapter: llm_extract
+  config:
+    index_url: https://www.hcmud400.org/meetings/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hcmud_499
+  body_id: hcmud_499
+  adapter: llm_extract
+  config:
+    index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-499/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 65
+# --- M27 (more Infinity Services sites: M23's "Meeting Agendas" h3 layout; S&K Law district pages: Agendas column, as M24; each page opened and names its district, checked Dec 22, 2026) ---
+- id: hcmud_151
+  body_id: hcmud_151
+  adapter: llm_extract
+  config:
+    index_url: https://www.hcmud151.com/meetings/
+    link_pattern: '(?i)drive\.google\.com/file/d/'
+    link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hcmud_460
+  body_id: hcmud_460
+  adapter: llm_extract
+  config:
+    index_url: https://www.sklawdistrictdata.org/harris-county/harris-county-municipal-utility-district-no-460/
+    link_pattern: '(?i)drive\.google\.com/file/d/'
+    link_selector: 'td:first-child a'
+    date_from: link_text
+    meeting_type_from_text: { special: "(?i)special|hearing" }
+    expected_max_gap_days: 45
+- id: hcwcid_fondren_road
+  body_id: hcwcid_fondren_road
+  adapter: llm_extract
+  config:
+    index_url: https://www.sklawdistrictdata.org/harris-county/harris-county-water-control-and-improvement-district-fondren-road/
+    link_pattern: '(?i)drive\.google\.com/file/d/'
+    link_selector: 'td:first-child a'
+    date_from: link_text
+    meeting_type_from_text: { special: "(?i)special|hearing" }
+    expected_max_gap_days: 45
+- id: hcmud_404
+  body_id: hcmud_404
+  adapter: llm_extract
+  config:
+    index_url: https://www.sklawdistrictdata.org/harris-county/harris-county-municipal-utility-district-no-404/
+    link_pattern: '(?i)drive\.google\.com/file/d/'
+    link_selector: 'td:first-child a'
+    date_from: link_text
+    meeting_type_from_text: { special: "(?i)special|hearing" }
+    expected_max_gap_days: 45
+- id: hcmud_575
+  body_id: hcmud_575
+  adapter: llm_extract
+  config:
+    index_url: https://www.sklawdistrictdata.org/harris-county/harris-county-municipal-utility-district-no-575/
+    link_pattern: '(?i)drive\.google\.com/file/d/'
+    link_selector: 'td:first-child a'
+    date_from: link_text
+    meeting_type_from_text: { special: "(?i)special|hearing" }
+    expected_max_gap_days: 70
+- id: hcmud_580
+  body_id: hcmud_580
+  adapter: llm_extract
+  config:
+    index_url: https://www.sklawdistrictdata.org/harris-county/harris-county-municipal-utility-district-no-580/
+    link_pattern: '(?i)drive\.google\.com/file/d/'
+    link_selector: 'td:first-child a'
+    date_from: link_text
+    meeting_type_from_text: { special: "(?i)special|hearing" }
+    expected_max_gap_days: 105
+- id: beechnut_mud
+  body_id: beechnut_mud
+  adapter: llm_extract
+  config:
+    index_url: https://www.beechnutmud.org/meetings/
+    link_pattern: '(?i)drive\.google\.com/file/d/'
+    link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: whcmud_6
+  body_id: whcmud_6
+  adapter: llm_extract
+  config:
+    index_url: https://www.whcmud6.org/meetings/
+    link_pattern: '(?i)drive\.google\.com/file/d/'
+    link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a:not(:contains("Hearing"))'   # a tax-rate hearing notice shares the date and would win over the agenda
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hcfwsd_1a
+  body_id: hcfwsd_1a
+  adapter: llm_extract
+  config:
+    index_url: https://www.hcfwsd1a.org/meetings/   # reset for 2027: Jan 4 agenda not linked yet; past years move to /meetings/meetings-<year>/
+    link_pattern: '(?i)drive\.google\.com/file/d/'
+    link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a:not(:contains("Hearing"))'   # a tax-rate hearing notice shares the date and would win over the agenda
+    meeting_type_from_text: { special: "(?i)special|canvass" }
+    expected_max_gap_days: 45
+- id: hcfwsd_27
+  body_id: hcfwsd_27
+  adapter: llm_extract
+  config:
+    index_url: https://www.hcfwsd27.org/meetings/
+    link_pattern: '(?i)drive\.google\.com/file/d/'
+    link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hcmud_55
+  body_id: hcmud_55
+  adapter: llm_extract
+  config:
+    index_url: https://hcmud55.com/meetings/
+    link_pattern: '(?i)drive\.google\.com/file/d/'
+    link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a'
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hcwcid_84
+  body_id: hcwcid_84
+  adapter: llm_extract
+  config:
+    index_url: https://www.hcwcid84.org/meetings/   # reset for 2027: Jan 12 agenda not linked yet; past years move to /meetings/meetings-<year>/
+    link_pattern: '(?i)drive\.google\.com/file/d/'
+    link_selector: 'h3:contains("Agenda") ~ p:not(h3:contains("Minute") ~ p) a:not(:contains("Hearing"))'   # a tax-rate hearing notice shares the date and would win over the agenda
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hcmud_552
+  body_id: hcmud_552
+  adapter: llm_extract
+  config:
+    index_url: https://www.sklawdistrictdata.org/harris-county/harris-county-municipal-utility-district-no-552/
+    link_pattern: '(?i)drive\.google\.com/file/d/'
+    link_selector: 'td:first-child a'
+    date_from: link_text
+    meeting_type_from_text: { special: "(?i)special|hearing" }
+    expected_max_gap_days: 70
+# --- M28 (more Off Cinco sites, M25's line layout; each page opened and names its district, checked Dec 22, 2026) ---
+- id: hcmud_451
+  body_id: hcmud_451
+  adapter: llm_extract
+  config:
+    index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-451/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 60
+- id: hcmud_420
+  body_id: hcmud_420
+  adapter: llm_extract
+  config:
+    index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-420/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 60
+- id: hcmud_411
+  body_id: hcmud_411
+  adapter: llm_extract
+  config:
+    index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-411/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 70
+- id: hcmud_372
+  body_id: hcmud_372
+  adapter: llm_extract
+  config:
+    index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-372/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 55
+- id: nwhcmud_5
+  body_id: nwhcmud_5
+  adapter: llm_extract
+  config:
+    index_url: https://www.nwmud5.com/meetings/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hcmud_542
+  body_id: hcmud_542
+  adapter: llm_extract
+  config:
+    index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-542/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: baybrook_mud_1
+  body_id: baybrook_mud_1
+  adapter: llm_extract
+  config:
+    index_url: https://districtdirectory.org/harris-county/baybrook-municipal-utility-district-no-1/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hcwcid_161
+  body_id: hcwcid_161
+  adapter: llm_extract
+  config:
+    index_url: https://districtdirectory.org/harris-county/harris-county-water-control-improvement-district-no-161/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 105
+- id: hcmud_560
+  body_id: hcmud_560
+  adapter: llm_extract
+  config:
+    index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-560/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hcmud_381
+  body_id: hcmud_381
+  adapter: llm_extract
+  config:
+    index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-381/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 70
+- id: hcmud_382
+  body_id: hcmud_382
+  adapter: llm_extract
+  config:
+    index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-382/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 125
+- id: greenwood_ud
+  body_id: greenwood_ud
+  adapter: llm_extract
+  config:
+    index_url: https://greenwoodud.com/meetings/   # PDFs on the district's own site, not Drive
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hcmud_561
+  body_id: hcmud_561
+  adapter: llm_extract
+  config:
+    index_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-561/
+    link_pattern: "(?i)^(agenda|english)$"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 105
+# --- M29 (one-off sites; each opened and names its district, checked Dec 22, 2026) ---
+- id: hcmud_345
+  body_id: hcmud_345
+  adapter: llm_extract
+  config:
+    index_url: https://www.hcmud345.org/meetings/
+    link_pattern: '(?i)^(agenda|english)$'                              # line "11-16-2026 Agenda | Minutes"
+    notice_text: '(?i)supplemental[^|]*$'
+    match_link_text: true
+    date_from: line_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hcmud_500
+  body_id: hcmud_500
+  adapter: llm_extract
+  config:
+    index_url: https://www.hcmud500.org/
+    link_pattern: '(?i)agenda[^/]*\.pdf$'                  # home page lists only the next meeting: "12.08.2026 - Internal Agenda"
+    link_selector: 'a:not(:contains("Master"))'             # one meeting, two agendas; "Internal" is here; "Master" is hcmud_500_master below
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+# The same board also meets as the Master District, for water, sewer, road and park facilities shared by MUDs 500-503.
+# It's a separately noticed meeting (hcmud500.org/master-district/about/ and the Dec 8, 2026 notices, checked Dec 22, 2026),
+# so it's a second source for the same body.
+- id: hcmud_500_master
+  body_id: hcmud_500
+  adapter: llm_extract
+  config:
+    index_url: https://www.hcmud500.org/master-district/documents/
+    link_pattern: '(?i)agenda[^/]*\.pdf$'                  # every date is listed twice, agenda and minutes; only agenda files say "Agenda"
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hcmud_468
+  body_id: hcmud_468
+  adapter: llm_extract
+  config:
+    index_url: https://hcmud468.com/meetings/
+    link_pattern: '(?i)agenda[^/]*\.pdf$'                  # link text is only the date, same as the minutes; the file name says "Agenda"
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 65
+- id: hcmud_217
+  body_id: hcmud_217
+  adapter: llm_extract
+  config:
+    index_url: https://hcmud217.com/news/
+    link_pattern: '(?i)agenda[^/]*\.pdf$'                  # news posts in full, newest page only (about 3 meetings)
+    date_from: filename
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+
+# Emergency Services Districts (.plans/remaining-bodies-plan.md Phase C). Index pages from
+# scripts/survey-district-sites.ts (Comptroller self-reported or guessed sites), each scraped before adding (Nov 10, 2026).
+- id: hc_esd_8
+  body_id: hc_esd_8
+  adapter: llm_extract
+  config:
+    index_url: https://www.hcesd8.com/meetings-and-notices
+    link_pattern: '(?i)agenda[^/]*\.pdf$'
+    date_from: filename
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hc_esd_17
+  body_id: hc_esd_17
+  adapter: llm_extract
+  config:
+    index_url: https://www.littleyorkfd.com/notice-category/esd-meeting-notices/
+    link_pattern: '(?i)agenda[^/]*\.pdf$'
+    date_from: filename
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hc_esd_20
+  body_id: hc_esd_20
+  adapter: llm_extract
+  config:
+    index_url: https://www.hcesd20.org/notices/
+    link_pattern: '(?i)agenda[^/]*\.pdf$'
+    notice_text: '(?i)supplemental'                       # translated supplemental agendas share the regular agenda's date (Sept 10, 2026)
+    date_from: link_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hc_esd_28
+  body_id: hc_esd_28
+  adapter: llm_extract
+  config:
+    index_url: https://www.esd28.com/meetings/
+    link_pattern: '(?i)agenda[^/]*\.pdf$'
+    date_from: filename
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hc_esd_29
+  body_id: hc_esd_29
+  adapter: llm_extract
+  config:
+    index_url: https://championsfire.org/board-meetings
+    link_pattern: '(?i)agenda[^/]*\.pdf$'
+    date_from: filename
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hc_esd_47
+  body_id: hc_esd_47
+  adapter: llm_extract
+  config:
+    index_url: https://www.hcesd47.com/agendas-2023-1-1-1
+    link_pattern: '(?i)agenda[^/]*\.pdf$'
+    date_from: link_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hc_esd_48
+  body_id: hc_esd_48
+  adapter: llm_extract
+  config:
+    index_url: https://www.hcesd48.org/about/board-meeting-agendas-minutes/
+    link_pattern: '(?i)agenda[^/]*\.pdf$'
+    date_from: filename
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hc_esd_80                      # moved to a Duda collection feed (see ESDs 3-75 below) since Nov 10; alias from the page's SiteAlias (checked Dec 22, 2026)
+  body_id: hc_esd_80
+  adapter: duda_collection
+  config: { site: 'https://www.hcesd80.org', site_alias: 'e044d9b1', expected_max_gap_days: 45 }
+- id: hc_esd_7                        # Spring FD's Diligent portal; hcesd7.org and the old highbond.com address redirect here (checked Dec 22, 2026)
+  body_id: hc_esd_7
+  adapter: diligent
+  config: { portal: springfd.community.diligentoneplatform.com, expected_max_gap_days: 45 }
+- id: hc_esd_1                        # one page per year; dates from link text "Regular Meeting 01/27/26"; revised files end in r2, special meetings in sp (checked Dec 22, 2026)
+  body_id: hc_esd_1
+  adapter: llm_extract
+  config:
+    index_url: https://hcesd-1.org/public-information/{yyyy}-agendas/
+    link_pattern: '(?i)/agenda\d{6}[a-z0-9]*\.pdf$'
+    date_from: link_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hc_esd_11                       # meetings table on the open-government page (checked Nov 11, 2026)
+  body_id: hc_esd_11
+  adapter: llm_extract
+  config:
+    index_url: https://harriscountyesd11.gov/open-government-compliance/
+    link_pattern: '(?i)agenda[^/]*\.pdf$'                    # special-meeting agendas aren't always named "Executed-Agenda"
+    date_from: filename
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+
+# ESDs whose meetings pages load documents from a Duda collection feed (lib/adapters/dudaCollection.ts; checked Nov 11, 2026).
+- id: hc_esd_3                       # hcesd3.org redirects here
+  body_id: hc_esd_3
+  adapter: duda_collection
+  config: { site: 'https://www.springcreekems.org', site_alias: 'f0600051', expected_max_gap_days: 45 }
+- id: hc_esd_4
+  body_id: hc_esd_4
+  adapter: duda_collection
+  config: { site: 'https://www.harriscountyesd4.com', site_alias: '630bb17d', expected_max_gap_days: 45 }
+- id: hc_esd_5
+  body_id: hc_esd_5
+  adapter: duda_collection
+  config: { site: 'https://www.hcesd5.org', site_alias: '02724930', expected_max_gap_days: 45 }
+- id: hc_esd_13                      # Cypress Creek FD's site, "Harris County ESD 13" (hcesd13.org itself is broken: Cloudflare error 1000; checked Dec 22, 2026)
+  body_id: hc_esd_13
+  adapter: duda_collection
+  config: { site: 'https://www.cypresscreekfire.com', site_alias: '2a1ae0fe', expected_max_gap_days: 45 }
+- id: hc_esd_14
+  body_id: hc_esd_14
+  adapter: duda_collection
+  config: { site: 'https://www.hcesd14.net', site_alias: '6a248a34', expected_max_gap_days: 45 }
+- id: hc_esd_15
+  body_id: hc_esd_15
+  adapter: duda_collection
+  config: { site: 'https://www.hcesd15.org', site_alias: '87f8318d', expected_max_gap_days: 45 }
+- id: hc_esd_16                       # Comptroller lists the mistyped ww.hcesd16.org
+  body_id: hc_esd_16
+  adapter: duda_collection
+  config: { site: 'https://www.hcesd16.org', site_alias: '524eacc1', expected_max_gap_days: 45 }
+- id: hc_esd_21                      # hcesd21.org redirects here (checked Dec 22, 2026)
+  body_id: hc_esd_21
+  adapter: duda_collection
+  config: { site: 'https://www.springcreekfire.org', site_alias: '96b78620', expected_max_gap_days: 45 }
+- id: hc_esd_25
+  body_id: hc_esd_25
+  adapter: duda_collection
+  config: { site: 'https://www.hcesd25.org', site_alias: 'dfbeee4e', expected_max_gap_days: 45 }
+- id: hc_esd_75
+  body_id: hc_esd_75
+  adapter: duda_collection
+  config: { site: 'https://www.hcesd75.org', site_alias: '090cbf0d', expected_max_gap_days: 45 }
+
+# More ESDs on llm_extract (each page opened and scraped Dec 22, 2026).
+- id: hc_esd_6                       # the page's next-meeting box: date, then "Agenda (PDF)" (Google Drive). Past agendas are on /meetings/meetings-<year>/
+  body_id: hc_esd_6
+  adapter: llm_extract
+  config:
+    index_url: https://www.harriscountyesd6.com/meetings/
+    link_pattern: '^Agenda \(PDF\)$'
+    match_link_text: true
+    date_from: row_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hc_esd_9                       # Cy-Fair FD's Agenda Center, titled HCESD9 (hcesd9.org resets the connection)
+  body_id: hc_esd_9
+  adapter: llm_extract
+  config:
+    index_url: https://www.cyfairfd.org/AgendaCenter
+    link_pattern: '/AgendaCenter/ViewFile/Agenda/'
+    date_from: link_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hc_esd_10                      # titles give only a month ("November 2026 ..."); the date is in the PDF name ("11.3.26-ESD-10-Agenda.pdf"), checked against the notice
+  body_id: hc_esd_10
+  adapter: llm_extract
+  config:
+    index_url: https://www.hcesd10.org/cat_doc/meeting-notice-and-agendas/
+    link_pattern: '/ova_doc/[^/]+/$'
+    follow_notice_page: true
+    date_from: notice_pdf
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hc_esd_46                      # notice posts, each with one agenda PDF (some are scans)
+  body_id: hc_esd_46
+  adapter: llm_extract
+  config:
+    index_url: https://www.esd46.org/category/public-announcements/meeting-notices/
+    link_pattern: '(?i)/[^/]*meeting-notice-\d[^/]*/$'
+    follow_notice_page: true
+    date_from: link_text
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hc_esd_50                      # channelviewfire.com redirects here; one link text has the wrong day, so dates come from file names
+  body_id: hc_esd_50
+  adapter: llm_extract
+  config:
+    index_url: https://hcesd50.org/public-information/meeting-agendas/
+    link_pattern: '(?i)agenda[^/]*\.pdf$'
+    date_from: filename
+    meeting_type_from_text: { special: "(?i)special" }
+    expected_max_gap_days: 45
+- id: hc_esd_60                      # lines like "2026-12-09 – Regular: Agenda | Minutes" (Google Drive)
+  body_id: hc_esd_60
+  adapter: llm_extract
+  config:
+    index_url: https://www.esd60.org/commissioners/
+    link_pattern: '(?i)^(agenda|english)$'
+    notice_text: '(?i)supplemental[^|]*$|\| english$'   # 2023 lines also link "Agenda | English, Español, …": the translations are a separate notice
+    match_link_text: true
+    date_from: line_text
     meeting_type_from_text: { special: "(?i)special" }
     expected_max_gap_days: 45

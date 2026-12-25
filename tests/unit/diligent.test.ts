@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createDiligentAdapter, mapMeeting, parseMeetingList, publicAgenda } from '@/lib/adapters/diligent';
+import { createDiligentAdapter, DiligentConfigSchema, mapMeeting, parseMeetingList, portalBase, publicAgenda } from '@/lib/adapters/diligent';
 
 // Markup and JSON shapes copied from humbleisd.diligent.community on Oct 28, 2026.
 const LIST = `
@@ -33,6 +33,30 @@ describe('diligent', () => {
       ]),
     ).toEqual({ id: 1, text: '1. Call to order' });
     expect(publicAgenda([{ Type: 1, IsPublic: false, Id: 1, Html: '<p>x</p>' }])).toBeUndefined();
+  });
+
+  it('takes a subdomain or a full host on a Diligent domain, and nothing else', () => {
+    expect(portalBase('humbleisd')).toBe('https://humbleisd.diligent.community');
+    expect(portalBase('springfd.community.diligentoneplatform.com')).toBe('https://springfd.community.diligentoneplatform.com');
+    const ok = (portal: string) => DiligentConfigSchema.safeParse({ portal }).success;
+    expect(['humbleisd', 'springfd.community.diligentoneplatform.com', 'springfd.community.highbond.com'].every(ok)).toBe(true);
+    expect(['example.com', 'springfd.community.highbond.com.evil.test', 'https://humbleisd', 'a/b'].some(ok)).toBe(false);
+  });
+
+  it('reads the listing from the full host', async () => {
+    const seen: string[] = [];
+    const fetchImpl = (async (u: string | URL | Request) => {
+      seen.push(String(u));
+      if (String(u).endsWith('MeetingTypeList.aspx')) return new Response('<a class="list-link" href="/Portal/MeetingInformation.aspx?Id=442">Regular Monthly Board Meeting - Dec 17 2026</a>');
+      return new Response(JSON.stringify(String(u).endsWith('meetingData') ? { Name: 'Regular Monthly Board Meeting', Time: '06:30 PM' } : { Documents: [] }));
+    }) as typeof fetch;
+    const out = await createDiligentAdapter({ llm: null, http: { fetchImpl, sleep: async () => {} } }).run(
+      { id: 'hc_esd_7', body_id: 'hc_esd_7', adapter: 'diligent', config: { portal: 'springfd.community.diligentoneplatform.com' } },
+      { kind: 'rotation' },
+      { from: new Date('2026-12-01T06:00:00Z'), to: new Date('2026-12-31T06:00:00Z') },
+    );
+    expect(seen.every((u) => u.startsWith('https://springfd.community.diligentoneplatform.com/'))).toBe(true);
+    expect(out.meetings.map((m) => m.date)).toEqual(['2026-12-17T18:30:00-06:00']);
   });
 
   it('returns nothing in results mode', async () => {

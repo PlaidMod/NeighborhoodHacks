@@ -34,8 +34,8 @@
   tax_set_by_body_id: commissioners_court
   description_en: Oversees public port facilities and supports regional maritime commerce.
   description_es: Supervisa instalaciones portuarias públicas y apoya el comercio marítimo regional.
-  meeting_info_url: https://porthouston.com/about/leadership/commissioners-court/
-  source_url: https://porthouston.com/about/leadership/commissioners-court/
+  meeting_info_url: https://porthouston.com/about/public-meetings/agendas-minutes/
+  source_url: https://porthouston.com/about/public-meetings/agendas-minutes/
 - id: houston_city_council
   name: Houston City Council
   type: city_council
@@ -96,6 +96,30 @@
   description_es: Gobierna los campus, programas y presupuesto de Lone Star College.
   meeting_info_url: https://www.lonestar.edu/board-agendas
   source_url: https://www.lonestar.edu/board-agendas
+- id: san_jacinto_college_board
+  name: San Jacinto College Board of Trustees
+  type: college_board
+  category: tracked
+  elected_or_appointed: Seven trustees elected by numbered position; the board fills a vacancy by appointment until the next election
+  impact_rank: 80
+  sms_eligible: true
+  tax_set_by_body_id: san_jacinto_college_board
+  description_en: Governs San Jacinto College campuses, programs, and budget.
+  description_es: Gobierna los campus, programas y presupuesto de San Jacinto College.
+  meeting_info_url: https://www.sanjac.edu/about/board-trustees/index.php
+  source_url: https://www.sanjac.edu/about/board-trustees/index.php
+- id: lee_college_board
+  name: Lee College Board of Regents
+  type: college_board
+  category: tracked
+  elected_or_appointed: Regents elected by numbered position
+  impact_rank: 80
+  sms_eligible: true
+  tax_set_by_body_id: lee_college_board
+  description_en: Governs Lee College programs, policies, and budget.
+  description_es: Gobierna los programas, políticas y presupuesto de Lee College.
+  meeting_info_url: https://www.lee.edu/regents/notices-agendas-minutes/index.php
+  source_url: https://meetings.boardbook.org/Public/Organization/747
 - id: hcmud_489
   name: Harris County Municipal Utility District No. 489
   type: mud
@@ -108,11 +132,74 @@
   description_es: Proporciona servicios públicos dentro de su distrito; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://hcmud489.com/board-meetings/
   source_url: https://hcmud489.com/board-meetings/
+# Regional water authorities and METRO: weekly report only (Project_Plan "Tracked bodies"). Checked 2026-12-22.
+# None sets a property tax, so there is no tax_set_by_body_id. They have no HCAD code: a lookup lists one only from a loaded boundary.
+# Board, fees and no taxing authority: nhcrwa.com/about/ and /about/elections/
+- id: nhcrwa
+  name: North Harris County Regional Water Authority
+  type: water_authority
+  category: tracked
+  elected_or_appointed: Five directors elected by voting district to staggered four-year terms
+  impact_rank: 95
+  sms_eligible: false
+  description_en: Charges water fees that utility districts pass on in water bills, to pay for switching from groundwater to surface water; it cannot charge a property tax.
+  description_es: Cobra tarifas de agua que los distritos de servicios incluyen en las facturas, para pagar el cambio de agua subterránea a agua superficial; no puede cobrar un impuesto a la propiedad.
+  meeting_info_url: https://www.nhcrwa.com/meetings/
+  source_url: https://www.nhcrwa.com/about/
+# Appointment and no property tax: HB 1842 (77th Leg.) secs. 2.02 and 4.16; fee: whcrwa.com/what-is-the-whcrwa-fee/
+- id: whcrwa
+  name: West Harris County Regional Water Authority
+  type: water_authority
+  category: tracked
+  elected_or_appointed: Nine directors, one per precinct, appointed by the governing bodies of the districts and cities in that precinct
+  impact_rank: 95
+  sms_eligible: false
+  description_en: Charges water fees that utility districts pass on in water bills, to pay for switching from groundwater to surface water; it cannot charge a property tax.
+  description_es: Cobra tarifas de agua que los distritos de servicios incluyen en las facturas, para pagar el cambio de agua subterránea a agua superficial; no puede cobrar un impuesto a la propiedad.
+  meeting_info_url: https://www.whcrwa.com/meetings/
+  source_url: https://www.whcrwa.com/about-whcrwa/board-of-directors/
+# Appointment and no property tax: chcrwa.com and HB 3181 (79th Leg.) secs. 8815.055 and 8815.116
+- id: chcrwa
+  name: Central Harris County Regional Water Authority
+  type: water_authority
+  category: tracked
+  elected_or_appointed: Five directors appointed by its member utility districts
+  impact_rank: 95
+  sms_eligible: false
+  description_en: Charges water fees that utility districts pass on in water bills, to pay for switching from groundwater to surface water; it cannot charge a property tax.
+  description_es: Cobra tarifas de agua que los distritos de servicios incluyen en las facturas, para pagar el cambio de agua subterránea a agua superficial; no puede cobrar un impuesto a la propiedad.
+  meeting_info_url: https://www.chcrwa.com/meetings/
+  source_url: https://www.chcrwa.com/
+# Board and fees: nfbwa.com/board-of-directors and /our-fees; SB 1798 (79th Leg.) secs. 8813.056 and 8813.118
+- id: nfbwa
+  name: North Fort Bend Water Authority
+  type: water_authority
+  category: tracked
+  elected_or_appointed: "Seven directors, one per precinct, chosen by the area's retail water providers (utility districts and cities), not by a public vote"
+  impact_rank: 95
+  sms_eligible: false
+  description_en: Charges water fees that utility districts pass on in water bills, to pay for switching from groundwater to surface water; it cannot charge a property tax.
+  description_es: Cobra tarifas de agua que los distritos de servicios incluyen en las facturas, para pagar el cambio de agua subterránea a agua superficial; no puede cobrar un impuesto a la propiedad.
+  meeting_info_url: https://www.nfbwa.com/news-and-meetings
+  source_url: https://www.nfbwa.com/board-of-directors
+# Board: ridemetro.org/about/who-we-are/about-metro. Service area excludes some Harris County cities, so never assume it.
+- id: metro
+  name: Metropolitan Transit Authority of Harris County (METRO)
+  type: metro
+  category: tracked
+  elected_or_appointed: Nine members appointed by the City of Houston, Harris County and 14 smaller member cities
+  impact_rank: 35
+  sms_eligible: false
+  description_en: "Runs buses, light rail and other transit in its service area, funded in part by a one-cent sales tax."
+  description_es: "Opera autobuses, tren ligero y otro transporte público en su área de servicio, financiado en parte por un impuesto de un centavo sobre las ventas."
+  meeting_info_url: https://www.ridemetro.org/about/board-meetings
+  source_url: https://www.ridemetro.org/about/who-we-are/about-metro
 - id: hcad
   name: Harris Central Appraisal District
   type: hcad
   category: tracked
-  elected_or_appointed: Appraisal district governed under Texas law
+  # Board: HCAD public access policy, rev. 1-26 (hcad.org/assets/uploads/pdf/resources/2026/), checked 2026-12-22.
+  elected_or_appointed: Nine directors - three elected countywide, five appointed by the taxing units, and the county tax assessor-collector
   impact_rank: 100
   sms_eligible: false
   description_en: Appraises property for local taxing units; it does not set their tax rates.

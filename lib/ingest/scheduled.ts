@@ -64,8 +64,8 @@ const DEFAULT_CHECK_EVERY_HOURS = 24;
 /** Rotation runs per call that may read a new agenda with the model. Skipped AI sources stay most overdue, so they go first next call. */
 const AI_READS_PER_CALL = 2;
 
-const AI: ReadonlySet<AdapterKind> = new Set(['primegov', 'llm_extract', 'diligent', 'boarddocs']);
-const SWEEP_ORDER: AdapterKind[] = ['legistar', 'manual', 'boardbook', 'primegov', 'diligent', 'boarddocs', 'llm_extract'];
+const AI: ReadonlySet<AdapterKind> = new Set(['primegov', 'llm_extract', 'diligent', 'boarddocs', 'wp_document_library', 'duda_collection']);
+const SWEEP_ORDER: AdapterKind[] = ['legistar', 'manual', 'boardbook', 'primegov', 'diligent', 'boarddocs', 'wp_document_library', 'duda_collection', 'llm_extract'];
 
 /** Stable shard for a source ID (FNV-1a), so a source always lands in the same matrix job. */
 export function shardOf(id: string, count: number): number {

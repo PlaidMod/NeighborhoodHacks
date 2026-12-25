@@ -710,6 +710,7 @@
     "namePlaceholder": "Maya",
     "stackTitle": "{count, plural, one {One government makes decisions for {area}.} other {# governments make decisions for {area}.}}",
     "stackBody": "These are ordered from closest to home outward.",
+    "county": "Harris County",
     "stepNavLabel": "Onboarding steps",
     "stepLabel": "Step {step}: {label}",
     "back": "Back",
@@ -755,6 +756,15 @@
     "itemsShort": "{count, plural, one {# item} other {# items}}",
     "signupBy": "Sign up to speak by {time}",
     "startsAt": "Meeting starts {time}"
+  },
+  "AppBoardChoice": {
+    "title": "How the board is chosen",
+    "elected": "Voters elect this board. We don't have turnout from its last election yet.",
+    "appointed": "Other public bodies or officials choose this board; voters don't elect it directly. Public comment and contacting the people who make those choices are the main ways to have a say.",
+    "mixed": "Voters elect some members of this board. Others are appointed or serve because of another office they hold.",
+    "varies": "Emergency services districts differ: in some, Commissioners Court appoints the board, and in others voters elect it. Check this district's official notices to see which applies.",
+    "commissionersCourt": "This district has no separate board to elect. Harris County Commissioners Court governs it, and voters elect the Court's members.",
+    "unknown": "We haven't confirmed how this board is chosen. Check its official site."
   },
   "AppTldr": {
     "short": "This week, in short",

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { parseBodyCatalog, parseJurisdictionMap } from '@/lib/ingest/catalog';
-import { COMPTROLLER_SEARCH_URL, districtSites, parseBatches, sameDistrict, schoolBody, schoolCode, waterBody, waterDistrict } from '@/lib/ingest/districtCatalog';
+import { COMPTROLLER_SEARCH_URL, districtSites, esdBody, esdDistrict, parseBatches, sameDistrict, schoolBody, schoolCode, waterBody, waterDistrict } from '@/lib/ingest/districtCatalog';
 
 const batches = parseBatches(readFileSync('.plans/district-rollout-batches.md', 'utf8'));
 
@@ -105,5 +105,19 @@ describe('districtSites (data/district-sites.yaml)', () => {
 
   it('parses the real file', () => {
     expect(() => districtSites(parse(readFileSync('data/district-sites.yaml', 'utf8')))).not.toThrow();
+  });
+});
+
+describe('ESD batches (remaining-bodies plan, Phase C)', () => {
+  it('names ESDs from the district number, never the HCAD code', () => {
+    expect(esdDistrict('HC EMERG SRV DIST 009')).toEqual({ id: 'hc_esd_9', name: 'Harris County Emergency Services District No. 9' });
+    expect(() => esdDistrict('HC MUD 009')).toThrow();
+  });
+  it('builds a unique, schema-valid esd row for every E batch entry', () => {
+    const rows = [...batches.values()].filter((b) => b.id.startsWith('E')).flatMap((b) => b.entries.map((e) => esdBody(e.name, new Map())));
+    expect(rows.length).toBe(31);
+    expect(new Set(rows.map((r) => r.id)).size).toBe(31);
+    expect(rows.every((r) => r.type === 'esd' && r.sms_eligible)).toBe(true);
+    expect(() => parseBodyCatalog([JSON.stringify(rows)])).not.toThrow();
   });
 });

@@ -13,6 +13,8 @@ const LOADERS: Record<AdapterKind, () => Promise<Adapter>> = {
   diligent: async () => (await import('@/lib/adapters/diligent')).diligentAdapter,
   boarddocs: async () => (await import('@/lib/adapters/boarddocs')).boardDocsAdapter,
   utilitytaxservice: async () => (await import('@/lib/adapters/utilitytaxservice')).utilityTaxServiceAdapter,
+  wp_document_library: async () => (await import('@/lib/adapters/wpDocumentLibrary')).wpDocumentLibraryAdapter,
+  duda_collection: async () => (await import('@/lib/adapters/dudaCollection')).dudaCollectionAdapter,
 };
 
 export function loadAdapter(kind: AdapterKind): Promise<Adapter> {

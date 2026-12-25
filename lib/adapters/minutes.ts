@@ -107,21 +107,28 @@ export function buildResultUpdates(chunks: (Outcomes | null)[], ctx: BuildResult
 
 const day = (iso: string) => DateTime.fromISO(iso, { setZone: true }).setZone(ZONE).startOf('day');
 
+type MinutesDoc = Pick<DiscoveredDoc, 'url' | 'date' | 'filename'> & Partial<Pick<DiscoveredDoc, 'type'>>;
+
 /**
  * Pair minutes documents with meetings by date: exact date first; otherwise a document within
  * `toleranceDays` when exactly one meeting fits it (and it fits exactly one document), with a warning.
+ * Minutes labeled "special" only fit a special meeting. Unlabeled minutes fit any meeting, except a
+ * special one that shares its date with a regular meeting (`sharesDate`): those are the regular's.
  */
 export function matchMinutesToMeetings(
-  meetings: Pick<Meeting, 'external_id' | 'date'>[],
-  docs: Pick<DiscoveredDoc, 'url' | 'date' | 'filename'>[],
+  meetings: (Pick<Meeting, 'external_id' | 'date'> & Partial<Pick<Meeting, 'type'>>)[],
+  docs: MinutesDoc[],
   toleranceDays: number,
-): { byMeeting: Map<string, Pick<DiscoveredDoc, 'url' | 'date' | 'filename'>>; warnings: string[] } {
-  const byMeeting = new Map<string, Pick<DiscoveredDoc, 'url' | 'date' | 'filename'>>();
+  sharesDate: (m: Pick<Meeting, 'external_id' | 'date'>) => boolean = () => false,
+): { byMeeting: Map<string, MinutesDoc>; warnings: string[] } {
+  const byMeeting = new Map<string, MinutesDoc>();
+  const fits = (m: (typeof meetings)[number], x: MinutesDoc) => (x.type === 'special' ? m.type !== 'regular' : !sharesDate(m));
   const warnings: string[] = [];
   const used = new Set<string>();
   for (const m of meetings) {
     const d = day(m.date).toFormat('yyyy-MM-dd');
-    const exact = docs.find((x) => x.date === d);
+    const sameDay = docs.filter((x) => x.date === d && fits(m, x));
+    const exact = sameDay.find((x) => x.type === m.type) ?? sameDay[0];
     if (exact) {
       byMeeting.set(m.external_id, exact);
       used.add(exact.url);
@@ -131,13 +138,13 @@ export function matchMinutesToMeetings(
   const within = (a: string, b: string) => Math.abs(day(a).diff(day(b), 'days').days) <= toleranceDays;
   for (const m of meetings) {
     if (byMeeting.has(m.external_id)) continue;
-    const near = docs.filter((x) => !used.has(x.url) && within(x.date, m.date));
+    const near = docs.filter((x) => !used.has(x.url) && within(x.date, m.date) && fits(m, x));
     if (near.length !== 1) {
       if (near.length > 1) warnings.push(`meeting ${m.external_id}: ${near.length} minutes documents within ${toleranceDays} days; none used`);
       continue;
     }
     const doc = near[0]!;
-    const rivals = meetings.filter((o) => !byMeeting.has(o.external_id) && within(doc.date, o.date));
+    const rivals = meetings.filter((o) => !byMeeting.has(o.external_id) && within(doc.date, o.date) && fits(o, doc));
     if (rivals.length !== 1) {
       warnings.push(`${doc.filename}: fits ${rivals.length} meetings within ${toleranceDays} days; none used`);
       continue;
@@ -157,6 +164,8 @@ export type MinutesInput = {
   /** Minutes index for meetings without minutes_url (llm_extract sources). */
   discovery?: Record<string, unknown>;
   tolerance_days: number;
+  /** True for a special meeting that shares its date with a regular one (its ID says so). */
+  sharesDate?: (m: Pick<Meeting, 'external_id' | 'date'>) => boolean;
   window: { from: Date; to: Date };
   llm: LlmClient | null;
   models: GeminiModels;
@@ -198,7 +207,7 @@ export async function runMinutesResults(input: MinutesInput): Promise<MinutesOut
       const found = await discover(input.discovery, { from: earliest.toJSDate(), to: input.window.to }, { http: input.http });
       for (const p of found.pages) out.documents.push({ url: p.url, fetched_at: stamp(), content_hash: documentContentHash(p.html), raw: p.html, kind: 'html' });
       out.warnings.push(...found.warnings.map((w) => w.replace(/agenda PDFs/, 'minutes PDFs')));
-      const paired = matchMinutesToMeetings(needDiscovery, found.docs, input.tolerance_days);
+      const paired = matchMinutesToMeetings(needDiscovery, found.docs, input.tolerance_days, input.sharesDate);
       out.warnings.push(...paired.warnings);
       for (const [id, doc] of paired.byMeeting) urls.set(id, doc.url);
     } catch (e) {

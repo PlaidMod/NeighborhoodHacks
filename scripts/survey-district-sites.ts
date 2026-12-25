@@ -13,7 +13,7 @@ import { z } from 'zod'
 import { getJson, getText } from '../lib/adapters/http'
 import { PILOT, batchTargets, type Target } from '../lib/ingest/batchCheck'
 import { loadBodyCatalog } from '../lib/ingest/catalog'
-import { parseBatches, waterDistrict } from '../lib/ingest/districtCatalog'
+import { esdDistrict, parseBatches, waterDistrict } from '../lib/ingest/districtCatalog'
 import { ZONE } from '../lib/ingest/normalize'
 import { loadSources } from '../lib/ingest/registry'
 import { agendaPageLinks, betterSuggestion, boardPlatforms, comptrollerKey, daysSince, fingerprint, guessedDomains, mergeFingerprints, namesDistrict, siteBuilder, suggestConfig, vendorKey, type ConfigSuggestion, type Fingerprint, type Platform } from '../lib/ingest/siteSurvey'
@@ -168,8 +168,8 @@ async function main() {
 
   // Site per body: hand-checked first, then an existing source's index page, then the Comptroller.
   const sites = new Map<string, { url: string; from: SiteFrom }>()
-  for (const s of z.array(z.object({ id: z.string(), website: z.string().url() })).parse(parse(readFileSync('data/district-sites.yaml', 'utf8')) ?? [])) {
-    sites.set(s.id, { url: s.website, from: 'checked' })
+  for (const s of z.array(z.object({ id: z.string(), website: z.string().url().optional() }).loose()).parse(parse(readFileSync('data/district-sites.yaml', 'utf8')) ?? [])) {
+    if (s.website) sites.set(s.id, { url: s.website, from: 'checked' })
   }
   for (const s of loadSources()) {
     const index = (s.config as Record<string, unknown>).index_url
@@ -186,7 +186,7 @@ async function main() {
     const rows: Row[] = []
     for (const target of targets) {
       const entryName = target.label.replace(/^[0-9A-Z]{3} /, '')
-      const name = catalog.get(target.bodyId)?.name ?? (id.startsWith('W') ? waterDistrict(entryName).name : target.label)
+      const name = catalog.get(target.bodyId)?.name ?? (id.startsWith('W') ? waterDistrict(entryName).name : id.startsWith('E') ? esdDistrict(entryName).name : target.label)
       const reported = comptroller.get(comptrollerKey(name))
       if (reported && !sites.has(target.bodyId)) sites.set(target.bodyId, { url: reported, from: 'comptroller (self-reported)' })
       if (!sites.has(target.bodyId) && !platformSources.has(target.bodyId)) {

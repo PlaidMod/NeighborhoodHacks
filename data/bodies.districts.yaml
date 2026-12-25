@@ -43,11 +43,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: baker_road_mud
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://www.h2oinnovation.com/baker-road-district-reports/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: baker_road_mud
 - id: bammel_ud
   name: Bammel Utility District
   type: mud
@@ -307,11 +307,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: cinco_mud_3
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://www.cincomuds.org/cinco-municipal-utility-district-no-3/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: cinco_mud_3
 - id: cinco_mud_6
   name: Cinco Municipal Utility District No. 6
   type: mud
@@ -319,11 +319,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: cinco_mud_6
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://www.cincomuds.org/cinco-municipal-utility-district-no-6/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: cinco_mud_6
 - id: cinco_mud_9
   name: Cinco Municipal Utility District No. 9
   type: mud
@@ -631,11 +631,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: fbcwcid_2
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: fbcwcid_2
 - id: fenske_road_mud
   name: Fenske Road Municipal Utility District
   type: mud
@@ -775,11 +775,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: harris_fort_bend_counties_mud_1
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: harris_fort_bend_counties_mud_1
 - id: harris_fort_bend_counties_mud_3
   name: Harris-Fort Bend Counties Municipal Utility District No. 3
   type: mud
@@ -847,11 +847,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: harris_waller_counties_mud_2
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: harris_waller_counties_mud_2
 - id: harris_waller_counties_mud_3
   name: Harris-Waller Counties Municipal Utility District No. 3
   type: mud
@@ -883,11 +883,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: harris_waller_counties_mud_5
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
-  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  meeting_info_url: https://bli-tax.com/harris-waller-co-mud-5/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: harris_waller_counties_mud_5
 - id: harris_waller_counties_mud_7
   name: Harris-Waller Counties Municipal Utility District No. 7
   type: mud
@@ -900,6 +900,378 @@
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
   tax_set_by_body_id: harris_waller_counties_mud_7
+- id: hc_esd_1
+  name: Harris County Emergency Services District No. 1
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_1
+- id: hc_esd_10
+  name: Harris County Emergency Services District No. 10
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_10
+- id: hc_esd_11
+  name: Harris County Emergency Services District No. 11
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_11
+- id: hc_esd_12
+  name: Harris County Emergency Services District No. 12
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_12
+- id: hc_esd_13
+  name: Harris County Emergency Services District No. 13
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_13
+- id: hc_esd_14
+  name: Harris County Emergency Services District No. 14
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_14
+- id: hc_esd_15
+  name: Harris County Emergency Services District No. 15
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_15
+- id: hc_esd_16
+  name: Harris County Emergency Services District No. 16
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_16
+- id: hc_esd_17
+  name: Harris County Emergency Services District No. 17
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_17
+- id: hc_esd_19
+  name: Harris County Emergency Services District No. 19
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://hcesd19.org/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_19
+- id: hc_esd_2
+  name: Harris County Emergency Services District No. 2
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_2
+- id: hc_esd_20
+  name: Harris County Emergency Services District No. 20
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_20
+- id: hc_esd_21
+  name: Harris County Emergency Services District No. 21
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_21
+- id: hc_esd_24
+  name: Harris County Emergency Services District No. 24
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_24
+- id: hc_esd_25
+  name: Harris County Emergency Services District No. 25
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_25
+- id: hc_esd_28
+  name: Harris County Emergency Services District No. 28
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_28
+- id: hc_esd_29
+  name: Harris County Emergency Services District No. 29
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_29
+- id: hc_esd_3
+  name: Harris County Emergency Services District No. 3
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_3
+- id: hc_esd_4
+  name: Harris County Emergency Services District No. 4
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_4
+- id: hc_esd_46
+  name: Harris County Emergency Services District No. 46
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_46
+- id: hc_esd_47
+  name: Harris County Emergency Services District No. 47
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_47
+- id: hc_esd_48
+  name: Harris County Emergency Services District No. 48
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_48
+- id: hc_esd_5
+  name: Harris County Emergency Services District No. 5
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_5
+- id: hc_esd_50
+  name: Harris County Emergency Services District No. 50
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_50
+- id: hc_esd_6
+  name: Harris County Emergency Services District No. 6
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_6
+- id: hc_esd_60
+  name: Harris County Emergency Services District No. 60
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_60
+- id: hc_esd_7
+  name: Harris County Emergency Services District No. 7
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_7
+- id: hc_esd_75
+  name: Harris County Emergency Services District No. 75
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_75
+- id: hc_esd_8
+  name: Harris County Emergency Services District No. 8
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_8
+- id: hc_esd_80
+  name: Harris County Emergency Services District No. 80
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_80
+- id: hc_esd_9
+  name: Harris County Emergency Services District No. 9
+  type: esd
+  category: tracked
+  elected_or_appointed: Five commissioners, appointed by Commissioners Court or elected depending on the district; see the district's official notices
+  impact_rank: 90
+  sms_eligible: true
+  description_en: A special district under Chapter 775 of the Texas Health and Safety Code that funds fire protection, emergency medical services or both, and can set a property tax and a sales tax.
+  description_es: Un distrito especial bajo el Capítulo 775 del Código de Salud y Seguridad de Texas que financia la protección contra incendios, los servicios médicos de emergencia o ambos, y puede fijar un impuesto a la propiedad y un impuesto sobre las ventas.
+  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hc_esd_9
 - id: hcfwsd_1a
   name: Harris County Fresh Water Supply District No. 1A
   type: mud
@@ -943,11 +1315,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcfwsd_47
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcfwsd_47
 - id: hcfwsd_48
   name: Harris County Fresh Water Supply District No. 48
   type: mud
@@ -991,11 +1363,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcfwsd_6
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcfwsd_6
 - id: hcfwsd_61
   name: Harris County Fresh Water Supply District No. 61
   type: mud
@@ -1147,11 +1519,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_122
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_122
 - id: hcmud_127
   name: Harris County Municipal Utility District No. 127
   type: mud
@@ -1243,11 +1615,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
-  tax_set_by_body_id: hcmud_149
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://www.hcmud149.org/
   source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hcmud_149
 - id: hcmud_150
   name: Harris County Municipal Utility District No. 150
   type: mud
@@ -1375,11 +1747,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
-  tax_set_by_body_id: hcmud_162
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: http://www.hcmud162.com
   source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hcmud_162
 - id: hcmud_163
   name: Harris County Municipal Utility District No. 163
   type: mud
@@ -1543,11 +1915,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
-  tax_set_by_body_id: hcmud_183
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://www.hcmud183.org/
   source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hcmud_183
 - id: hcmud_185
   name: Harris County Municipal Utility District No. 185
   type: mud
@@ -1663,11 +2035,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
-  tax_set_by_body_id: hcmud_208
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://www.harriscountymud208.com/
   source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hcmud_208
 - id: hcmud_211
   name: Harris County Municipal Utility District No. 211
   type: mud
@@ -1723,11 +2095,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_216
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
-  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  meeting_info_url: https://bli-tax.com/harris-county-mud-216/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_216
 - id: hcmud_217
   name: Harris County Municipal Utility District No. 217
   type: mud
@@ -1963,11 +2335,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
-  tax_set_by_body_id: hcmud_264
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://www.hcmud264.org
   source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hcmud_264
 - id: hcmud_273
   name: Harris County Municipal Utility District No. 273
   type: mud
@@ -2071,11 +2443,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_285
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://www.hcmud285.org
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_285
 - id: hcmud_286
   name: Harris County Municipal Utility District No. 286
   type: mud
@@ -2131,11 +2503,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
-  tax_set_by_body_id: hcmud_316
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hcmud_316
 - id: hcmud_319
   name: Harris County Municipal Utility District No. 319
   type: mud
@@ -2191,11 +2563,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
-  tax_set_by_body_id: hcmud_341
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://www.hcmud341.org/
   source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hcmud_341
 - id: hcmud_342
   name: Harris County Municipal Utility District No. 342
   type: mud
@@ -2239,11 +2611,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_346
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
-  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  meeting_info_url: https://www.wheelerassoc.com/DistrictInformation
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_346
 - id: hcmud_351
   name: Harris County Municipal Utility District No. 351
   type: mud
@@ -2275,11 +2647,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_355
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://bli-tax.com/harris-county-mud-355/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_355
 - id: hcmud_358
   name: Harris County Municipal Utility District No. 358
   type: mud
@@ -2419,11 +2791,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
-  tax_set_by_body_id: hcmud_371
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hcmud_371
 - id: hcmud_372
   name: Harris County Municipal Utility District No. 372
   type: mud
@@ -2479,11 +2851,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
-  tax_set_by_body_id: hcmud_376
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hcmud_376
 - id: hcmud_377
   name: Harris County Municipal Utility District No. 377
   type: mud
@@ -2587,11 +2959,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_390
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://www.hcmud390.com/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_390
 - id: hcmud_391
   name: Harris County Municipal Utility District No. 391
   type: mud
@@ -2611,11 +2983,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_393
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://districtdirectory.org/harris-county-municipal-utility-district-no-393/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_393
 - id: hcmud_396
   name: Harris County Municipal Utility District No. 396
   type: mud
@@ -2695,11 +3067,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_404
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
-  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  meeting_info_url: https://www.sklawdistrictdata.org/harris-county/harris-county-municipal-utility-district-no-404/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_404
 - id: hcmud_405
   name: Harris County Municipal Utility District No. 405
   type: mud
@@ -2755,11 +3127,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_411
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-411/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_411
 - id: hcmud_412
   name: Harris County Municipal Utility District No. 412
   type: mud
@@ -2827,11 +3199,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_420
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-420/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_420
 - id: hcmud_421
   name: Harris County Municipal Utility District No. 421
   type: mud
@@ -2839,11 +3211,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_421
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_421
 - id: hcmud_422
   name: Harris County Municipal Utility District No. 422
   type: mud
@@ -2947,11 +3319,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_439
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://bli-tax.com/harris-county-mud-439/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_439
 - id: hcmud_44
   name: Harris County Municipal Utility District No. 44
   type: mud
@@ -3007,11 +3379,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_451
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-451/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_451
 - id: hcmud_457
   name: Harris County Municipal Utility District No. 457
   type: mud
@@ -3067,11 +3439,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_460
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
-  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  meeting_info_url: https://www.sklawdistrictdata.org/harris-county/harris-county-municipal-utility-district-no-460/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_460
 - id: hcmud_461
   name: Harris County Municipal Utility District No. 461
   type: mud
@@ -3463,11 +3835,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_529
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
-  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  meeting_info_url: https://www.taxtech.net/DistrictDetail/331
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_529
 - id: hcmud_53
   name: Harris County Municipal Utility District No. 53
   type: mud
@@ -3475,11 +3847,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_53
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_53
 - id: hcmud_530
   name: Harris County Municipal Utility District No. 530
   type: mud
@@ -3487,11 +3859,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
-  tax_set_by_body_id: hcmud_530
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://districtdirectory.org/harris-county/harris-county-municipal-utility-district-no-530/
   source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hcmud_530
 - id: hcmud_531
   name: Harris County Municipal Utility District No. 531
   type: mud
@@ -3691,11 +4063,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_552
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
-  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  meeting_info_url: https://www.sklawdistrictdata.org/harris-county/harris-county-municipal-utility-district-no-552/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_552
 - id: hcmud_558
   name: Harris County Municipal Utility District No. 558
   type: mud
@@ -3823,11 +4195,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_575
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://www.sklawdistrictdata.org/harris-county/harris-county-municipal-utility-district-no-575/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_575
 - id: hcmud_576
   name: Harris County Municipal Utility District No. 576
   type: mud
@@ -3871,11 +4243,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_580
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://www.sklawdistrictdata.org/harris-county/harris-county-municipal-utility-district-no-580/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_580
 - id: hcmud_582
   name: Harris County Municipal Utility District No. 582
   type: mud
@@ -3931,11 +4303,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_589
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_589
 - id: hcmud_597
   name: Harris County Municipal Utility District No. 597
   type: mud
@@ -3979,11 +4351,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_608
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_608
 - id: hcmud_609
   name: Harris County Municipal Utility District No. 609
   type: mud
@@ -4063,11 +4435,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
-  tax_set_by_body_id: hcmud_69
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://www.hcmud69.org
   source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hcmud_69
 - id: hcmud_70
   name: Harris County Municipal Utility District No. 70
   type: mud
@@ -4099,11 +4471,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_8
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://www.hcmud8.com/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_8
 - id: hcmud_81
   name: Harris County Municipal Utility District No. 81
   type: mud
@@ -4147,11 +4519,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcmud_90
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcmud_90
 - id: hcmud_96
   name: Harris County Municipal Utility District No. 96
   type: mud
@@ -4303,11 +4675,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
-  tax_set_by_body_id: hcwcid_132
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: hcwcid_132
 - id: hcwcid_133
   name: Harris County Water Control and Improvement District No. 133
   type: mud
@@ -4447,11 +4819,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcwcid_21
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcwcid_21
 - id: hcwcid_36
   name: Harris County Water Control and Improvement District No. 36
   type: mud
@@ -4507,11 +4879,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcwcid_84
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://www.hcwcid84.org/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcwcid_84
 - id: hcwcid_89
   name: Harris County Water Control and Improvement District No. 89
   type: mud
@@ -4519,11 +4891,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcwcid_89
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcwcid_89
 - id: hcwcid_91
   name: Harris County Water Control and Improvement District No. 91
   type: mud
@@ -4579,11 +4951,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: hcwcid_fondren_road
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
-  meeting_info_url: https://spdpid.comptroller.texas.gov/
+  meeting_info_url: https://www.sklawdistrictdata.org/harris-county/harris-county-water-control-and-improvement-district-fondren-road/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: hcwcid_fondren_road
 - id: heatherloch_mud
   name: Heatherloch Municipal Utility District
   type: mud
@@ -4591,11 +4963,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
-  tax_set_by_body_id: heatherloch_mud
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://www.heatherlochmud.org/
   source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: heatherloch_mud
 - id: horsepen_bayou_mud
   name: Horsepen Bayou Municipal Utility District
   type: mud
@@ -4879,11 +5251,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
-  tax_set_by_body_id: louetta_road_ud
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://www.louettarud.org/
   source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: louetta_road_ud
 - id: luce_bayou_pud
   name: Luce Bayou Public Utility District
   type: mud
@@ -4975,11 +5347,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: memorial_villages_wa
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: memorial_villages_wa
 - id: mills_road_mud
   name: Mills Road Municipal Utility District
   type: mud
@@ -5287,11 +5659,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
-  tax_set_by_body_id: nwhcmud_16
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://www.nwhcmud16.com/
   source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: nwhcmud_16
 - id: nwhcmud_19
   name: Northwest Harris County Municipal Utility District No. 19
   type: mud
@@ -5371,11 +5743,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
-  tax_set_by_body_id: nwhcmud_28
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: nwhcmud_28
 - id: nwhcmud_29
   name: Northwest Harris County Municipal Utility District No. 29
   type: mud
@@ -5419,11 +5791,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
-  tax_set_by_body_id: nwhcmud_36
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://www.nwhcmud36.org/
   source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: nwhcmud_36
 - id: nwhcmud_5
   name: Northwest Harris County Municipal Utility District No. 5
   type: mud
@@ -5539,11 +5911,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: pine_village_pud
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://www.pinevillagepud.org/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: pine_village_pud
 - id: ponderosa_forest_ud
   name: Ponderosa Forest Utility District
   type: mud
@@ -5719,11 +6091,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
-  tax_set_by_body_id: shasla_pud
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://www.shaslapud.org
   source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: shasla_pud
 - id: sheldon_isd_board
   name: Sheldon ISD Board of Trustees
   type: school_board
@@ -5791,11 +6163,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
-  tax_set_by_body_id: spring_creek_forest_pud
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://www.scfpud.org
   source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: spring_creek_forest_pud
 - id: spring_isd_board
   name: Spring ISD Board of Trustees
   type: school_board
@@ -5863,11 +6235,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: swhcmud_1
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: swhcmud_1
 - id: tattor_road_mud
   name: Tattor Road Municipal Utility District
   type: mud
@@ -5887,11 +6259,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
-  tax_set_by_body_id: terranova_west_mud
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
+  tax_set_by_body_id: terranova_west_mud
 - id: the_woodlands_road_ud_1
   name: The Woodlands Road Utility District No. 1
   type: mud
@@ -6103,11 +6475,11 @@
   elected_or_appointed: Board selection details are not loaded; see the district's official notices
   impact_rank: 90
   sms_eligible: true
+  tax_set_by_body_id: whcmud_17
   description_en: A special district under the Texas Water Code that provides water, sewer or drainage services and can set a property tax; exact services and tax details depend on the parcel.
   description_es: Un distrito especial bajo el Código de Aguas de Texas que presta servicios de agua, drenaje o alcantarillado y puede fijar un impuesto a la propiedad; los servicios e impuestos dependen de la parcela.
   meeting_info_url: https://spdpid.comptroller.texas.gov/
   source_url: https://public.hcad.org/resources/jurlist.asp
-  tax_set_by_body_id: whcmud_17
 - id: whcmud_2
   name: West Harris County Municipal Utility District No. 2
   type: mud

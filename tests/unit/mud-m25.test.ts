@@ -20,6 +20,13 @@ describe('Off Cinco district pages (golden)', () => {
     expect(docs.every((d) => /^agenda$/i.test(d.text))).toBe(true);
   });
 
+  it('takes the English agenda when the line links languages instead of "Agenda"', () => {
+    const cfg = DiscoveryConfigSchema.parse(sources.find((s) => s.id === 'clay_road_mud')!.config);
+    const a = (id: string, text: string) => `<a href="https://drive.google.com/file/d/${id}/view">${text}</a>`;
+    const html = `<p>2026-06-09 – Regular: ${a('jun', 'Agenda')} | ${a('m', 'Minutes')}<br>2026-05-12 – Regular: Agenda (${a('en', 'English')}, ${a('es', 'Español')}) | ${a('m2', 'Minutes')}</p>`;
+    expect(pickPerDate(parseIndex(html, cfg.index_url, cfg).docs).docs.map((d) => [d.date, d.url.split('/')[5]])).toEqual([['2026-05-12', 'en'], ['2026-06-09', 'jun']]);
+  });
+
   it('Northampton MUD: date from the toggle panel title, not the Agenda Packet', () => {
     const docs = docsOf('offcinco/northampton-mud-meetings.html', 'northampton_mud');
     expect(docs.some((d) => d.date === '2026-11-02')).toBe(true);

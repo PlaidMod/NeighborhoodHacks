@@ -17,9 +17,20 @@ export function rawDb(): RawDb {
   return db() as unknown as RawDb
 }
 
+/** A failed query. Carries the PostgREST or Postgres code only: the error's own text can quote the arguments. */
+export class DatabaseQueryError extends Error {
+  constructor(readonly code: string | null) {
+    super('Database query failed')
+    this.name = 'DatabaseQueryError'
+  }
+}
+
 export async function rows<T>(query: PromiseLike<QueryResult>): Promise<T[]> {
   const result = await query
-  if (result.error) throw new Error('Database query failed')
+  if (result.error) {
+    const code = (result.error as { code?: unknown }).code
+    throw new DatabaseQueryError(typeof code === 'string' && code ? code : null)
+  }
   return Array.isArray(result.data) ? result.data as T[] : []
 }
 

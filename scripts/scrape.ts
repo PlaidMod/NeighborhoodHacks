@@ -22,6 +22,8 @@ const GOLDEN_DIR: Record<AdapterKind, string> = {
   diligent: 'diligent',
   boarddocs: 'boarddocs',
   utilitytaxservice: 'utilitytaxservice',
+  wp_document_library: 'wp-document-library',
+  duda_collection: 'duda-collection',
 };
 
 function fail(msg: string): never {

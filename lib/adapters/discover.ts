@@ -1,7 +1,7 @@
 import { load, type CheerioAPI } from 'cheerio';
 import { DateTime } from 'luxon';
 import { z } from 'zod';
-import { getText, type HttpOptions } from './http';
+import { getText, HttpError, type HttpOptions } from './http';
 import { ZONE } from '@/lib/ingest/normalize';
 
 // Link discovery for llm_extract sources (agent-scraper-spec §8 Step 5, D15).
@@ -10,12 +10,15 @@ import { ZONE } from '@/lib/ingest/normalize';
 export const DiscoveryConfigSchema = z
   .object({
     // {yyyy}, {m} and {mm} in the URL: a month page ("handler.php?month={m}&year={yyyy}"); this and next month are read.
+    // {yyyy} alone is a year page: one page, plus next year's in December once it's posted.
     index_url: z.string().url(),
     link_pattern: z.string(),
     // data_file_name: the anchor's data-file-name attribute (Finalsite: the URL is an opaque UUID).
     // line_text: the link's line, from the previous <br> or block start ("2026-10-21 – Regular: Agenda").
     // row_text: the nearest ancestor with a date and no other link (Wix repeaters: "View Document" beside its title).
-    date_from: z.enum(['link_text', 'filename', 'data_file_name', 'line_text', 'row_text']).default('link_text'),
+    // notice_pdf: the filename of the PDF on the linked notice page (needs follow_notice_page). For listings whose
+    // titles give only a month, or a mistyped date. A PDF with no full date in its name is skipped, never guessed.
+    date_from: z.enum(['link_text', 'filename', 'data_file_name', 'line_text', 'row_text', 'notice_pdf']).default('link_text'),
     meeting_type_from_text: z.object({ special: z.string() }).partial().optional(),
     follow_notice_page: z.boolean().optional(),
     /** Also match absolute URLs anywhere in the page source (Apptegy's embedded document JSON). */
@@ -28,6 +31,9 @@ export const DiscoveryConfigSchema = z
     link_selector: z.string().optional(),
     /** Date from the text of the link's closest ancestor matching this selector (Avada toggles: ".fusion-panel", date in the panel title). */
     date_container: z.string().optional(),
+    /** Link text (or its table row, or for line_text its line up to the link) of a paper posted beside the agenda ("Public Hearing on Tax Rate", "Supplemental").
+     * It never replaces another document for its date; alone on a date, it is still used. */
+    notice_text: z.string().optional(),
   })
   .loose();
 export type DiscoveryConfig = z.infer<typeof DiscoveryConfigSchema>;
@@ -47,10 +53,18 @@ export type DiscoveredDoc = {
   version: number;
   /** Position on the index page (document order). */
   index: number;
+  /** The link's text, filename or line says "regular" (an unlabeled document might be a notice, not a meeting). */
+  says_regular?: true;
+  /** A special meeting on the same date as a regular one (set by pickPerDate): it needs its own meeting ID. */
+  shares_date?: true;
+  /** The listing marks the meeting cancelled beside the link, not in it ("2026-09-01 – Regular: Agenda | Cancelled"). */
+  cancelled?: true;
+  /** Matches the source's notice_text: any other document for the date beats it. */
+  notice?: true;
 };
 
 export type DiscoveryResult = {
-  /** One document per date: the chosen agenda. */
+  /** One document per meeting: the chosen agenda. A date has two only when a regular and a special meeting share it. */
   docs: DiscoveredDoc[];
   /** Other PDFs for a date that already has a chosen document. Still stored as documents. */
   superseded: DiscoveredDoc[];
@@ -136,6 +150,9 @@ export function versionSuffix(filename: string): number {
   return /revised|amended|updated/i.test(filename) ? Math.max(n, 1) : n;
 }
 
+/** Whether a link text, filename or URL says the meeting is cancelled ("Cancellation" of an election doesn't count). */
+export const saysCancelled = (s: string): boolean => /cancel+ed/i.test(s) || (/cancel+ation/i.test(s) && !/election/i.test(s));
+
 /** The URL to download a document from: a Drive `/file/d/<id>/view` page becomes its file download. */
 export function downloadUrl(url: string): string {
   const id = url.match(/^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)\//)?.[1];
@@ -176,6 +193,18 @@ export function lineText($: CheerioAPI, a: DomNode): string {
   return parts.reverse().join(' ').replace(/\s+/g, ' ').trim();
 }
 
+/** Text after an anchor on its line, up to the next <br> or the end of its block. */
+export function lineTextAfter($: CheerioAPI, a: DomNode): string {
+  const parts: string[] = [];
+  for (let node: DomNode | null = a; node; node = isInline(node.parent) ? node.parent : null) {
+    for (let next = node.next; next; next = next.next) {
+      if ('name' in next && !isInline(next)) return parts.join(' ').replace(/\s+/g, ' ').trim();
+      parts.push($(next).text());
+    }
+  }
+  return parts.join(' ').replace(/\s+/g, ' ').trim();
+}
+
 /** Text of the nearest ancestor that holds a date and no other link; '' when a row boundary comes first. */
 export function rowText($: CheerioAPI, a: DomNode, dateRange?: DiscoveryConfig['date_range']): string {
   for (let node = $(a).parent(); node.length && !node.is('body'); node = node.parent()) {
@@ -191,12 +220,13 @@ export function parseIndex(html: string, baseUrl: string, cfg: DiscoveryConfig):
   const $ = load(html);
   const linkRe = toRegExp(cfg.link_pattern);
   const specialRe = cfg.meeting_type_from_text?.special ? toRegExp(cfg.meeting_type_from_text.special) : null;
+  const noticeRe = cfg.notice_text ? toRegExp(cfg.notice_text) : null;
   const docs: DiscoveredDoc[] = [];
   // Links with no parseable date (forms, split anchors on old entries). Not warnings: they are
   // constant page furniture and would only add noise to the health check.
   const undated: string[] = [];
   const seen = new Set<string>();
-  const consider = (href: string, text: string, dataName: string, i: number, line = text) => {
+  const consider = (href: string, text: string, dataName: string, i: number, line = text, cancelled = false, row = '') => {
     let url: string;
     try {
       url = new URL(href, baseUrl).toString();
@@ -212,7 +242,8 @@ export function parseIndex(html: string, baseUrl: string, cfg: DiscoveryConfig):
     const dateSource = cfg.date_container
       ? line
       : cfg.date_from === 'filename' ? filename : cfg.date_from === 'data_file_name' ? dataName : cfg.date_from === 'line_text' || cfg.date_from === 'row_text' ? line : text;
-    const parsed = parseDocDate(dateSource, cfg.date_range);
+    // notice_pdf: dated in discover(), once the notice page has been read.
+    const parsed = cfg.date_from === 'notice_pdf' ? { date: '', day_known: false } : parseDocDate(dateSource, cfg.date_range);
     if (!parsed) {
       undated.push(url);
       return;
@@ -224,11 +255,14 @@ export function parseIndex(html: string, baseUrl: string, cfg: DiscoveryConfig):
       date: parsed.date,
       day_known: parsed.day_known,
       type:
-        specialRe && (specialRe.test(text) || specialRe.test(filename) || specialRe.test(dataName) || (cfg.date_from === 'row_text' && specialRe.test(line)))
+        specialRe && (specialRe.test(text) || specialRe.test(filename) || specialRe.test(dataName) || ((cfg.date_from === 'row_text' || cfg.date_from === 'line_text') && specialRe.test(line)))
           ? 'special'
           : 'regular',
+      ...(/\bregular\b/i.test([text, filename.replace(/[_-]/g, ' '), dataName, cfg.date_from === 'row_text' || cfg.date_from === 'line_text' ? line : ''].join(' ')) ? { says_regular: true as const } : {}),
       version: versionSuffix(filename),
       index: i,
+      ...(cancelled ? { cancelled: true as const } : {}),
+      ...(noticeRe && (noticeRe.test(text) || noticeRe.test(row) || (cfg.date_from === 'line_text' && noticeRe.test(line))) ? { notice: true as const } : {}),
     });
   };
   const anchors = $(cfg.link_selector ? `${cfg.link_selector}[href]` : 'a[href]').toArray();
@@ -241,7 +275,7 @@ export function parseIndex(html: string, baseUrl: string, cfg: DiscoveryConfig):
         : cfg.date_from === 'row_text'
           ? rowText($, a, cfg.date_range)
           : text;
-    consider($(a).attr('href')!.trim(), text, ($(a).attr('data-file-name') ?? '').trim(), i, line);
+    consider($(a).attr('href')!.trim(), text, ($(a).attr('data-file-name') ?? '').trim(), i, line, cfg.date_from === 'line_text' && saysCancelled(lineTextAfter($, a)), noticeRe ? $(a).closest('tr').text() : '');
   });
   if (cfg.embedded_links) {
     // Apptegy (Thrillshare) pages ship their document list as JSON in the page, not as anchors.
@@ -257,11 +291,41 @@ export function inWindow(doc: Pick<DiscoveredDoc, 'date'>, window: { from: Date;
   return day.endOf('day').toMillis() >= window.from.getTime() && day.startOf('day').toMillis() <= window.to.getTime();
 }
 
-const SECONDARY = /workshop|retreat|work session/i;
+const SECONDARY = /workshop|retreat|work session|ground\s*-?breaking/i;
+const isSecondary = (d: DiscoveredDoc) => !!d.notice || SECONDARY.test(d.text + d.filename);
+/**
+ * A posted cancellation notice, not a cancelled workshop or hearing beside the meeting. A line merely marked
+ * cancelled (`cancelled`) doesn't count: it's about its own meeting, and another line can hold one that went ahead
+ * (ESD 60, July 12, 2023).
+ */
+const isCancellation = (d: DiscoveredDoc) => !isSecondary(d) && saysCancelled(`${d.text} ${d.filename}`);
+
+type MeetingGroup = { docs: DiscoveredDoc[]; candidates: DiscoveredDoc[] };
+
+/** One date's documents, split into meetings: a regular and a special one only when both are named, else everything together. */
+function splitByMeeting(docs: DiscoveredDoc[]): MeetingGroup[] {
+  // A workshop or groundbreaking never becomes the date's "regular meeting" beside a special one.
+  const primary = docs.filter((d) => !isSecondary(d));
+  const special = primary.filter((d) => d.type === 'special');
+  const regular = primary.filter((d) => d.type === 'regular');
+  const named = regular.filter((d) => d.says_regular);
+  if (special.length && named.length) {
+    const marked = special.map((d) => ({ ...d, shares_date: true as const }));
+    return [
+      { docs: docs.filter((d) => !special.includes(d)), candidates: named },
+      { docs: marked, candidates: marked },
+    ];
+  }
+  // Unlabeled documents beside a special agenda (supplemental or translated notices) are not a second meeting.
+  // "Meeting CANCELLED" with no kind named is then about the special meeting.
+  const all = docs.map((d) => (special.length && regular.includes(d) && saysCancelled(`${d.text} ${d.filename}`) ? { ...d, type: 'special' as const } : d));
+  return [{ docs: all, candidates: all }];
+}
 
 /**
- * One document per date. Highest `_N` revision wins; with no suffixes, a regular/special meeting
- * beats a workshop or retreat, then the last one on the page wins. Others are returned as superseded.
+ * One document per meeting: per date, or two when a named regular and a special meeting share the date.
+ * A cancellation notice wins its date, wherever it's listed. Then the highest `_N` revision wins; with no suffixes, a regular/special meeting beats a workshop, retreat,
+ * groundbreaking or `notice_text` match, then the last one on the page wins. Others are returned as superseded.
  */
 export function pickPerDate(docs: DiscoveredDoc[]): { docs: DiscoveredDoc[]; superseded: DiscoveredDoc[]; warnings: string[] } {
   const byDate = new Map<string, DiscoveredDoc[]>();
@@ -269,11 +333,12 @@ export function pickPerDate(docs: DiscoveredDoc[]): { docs: DiscoveredDoc[]; sup
   const chosen: DiscoveredDoc[] = [];
   const superseded: DiscoveredDoc[] = [];
   const warnings: string[] = [];
-  for (const [date, group] of byDate) {
-    const best = [...group].sort(
+  for (const [date, group, candidates] of [...byDate].flatMap(([date, all]) => splitByMeeting(all).map((g) => [date, g.docs, g.candidates] as const))) {
+    const best = [...candidates].sort(
       (a, b) =>
+        Number(isCancellation(b)) - Number(isCancellation(a)) ||
         b.version - a.version ||
-        Number(SECONDARY.test(a.text + a.filename)) - Number(SECONDARY.test(b.text + b.filename)) ||
+        Number(isSecondary(a)) - Number(isSecondary(b)) ||
         b.index - a.index,
     )[0]!;
     chosen.push(best);
@@ -283,7 +348,7 @@ export function pickPerDate(docs: DiscoveredDoc[]): { docs: DiscoveredDoc[]; sup
       warnings.push(`${group.length} agenda PDFs for ${date}; using ${best.filename}, also stored: ${others.map((o) => o.filename).join(', ')}`);
     }
   }
-  chosen.sort((a, b) => a.date.localeCompare(b.date));
+  chosen.sort((a, b) => a.date.localeCompare(b.date) || Number(a.shares_date ?? 0) - Number(b.shares_date ?? 0));
   return { docs: chosen, superseded, warnings };
 }
 
@@ -300,12 +365,13 @@ export function firstPdfLink(html: string, baseUrl: string): string | undefined 
 export function indexUrls(template: string, now: Date): string[] {
   if (!/\{(yyyy|mm|m)\}/.test(template)) return [template];
   const start = DateTime.fromJSDate(now, { zone: ZONE }).startOf('month');
-  return [start, start.plus({ months: 1 })].map((d) =>
+  const urls = [start, start.plus({ months: 1 })].map((d) =>
     template
       .replaceAll('{yyyy}', String(d.year))
       .replaceAll('{mm}', String(d.month).padStart(2, '0'))
       .replaceAll('{m}', String(d.month)),
   );
+  return [...new Set(urls)];
 }
 
 /** discover(config, window): fetch the index, pick dated PDFs inside the window, one per date. */
@@ -317,19 +383,36 @@ export async function discover(
   const cfg = DiscoveryConfigSchema.parse(rawConfig);
   const pages: { url: string; html: string }[] = [];
   let docs: DiscoveredDoc[] = [];
-  for (const url of indexUrls(cfg.index_url, deps.now?.() ?? new Date())) {
-    const html = await getText(url, deps.http);
-    pages.push({ url, html });
-    docs.push(...parseIndex(html, url, cfg).docs.filter((d) => inWindow(d, window)));
-  }
   const warnings: string[] = [];
+  const byNoticePdf = cfg.date_from === 'notice_pdf';
+  for (const url of indexUrls(cfg.index_url, deps.now?.() ?? new Date())) {
+    let html: string;
+    try {
+      html = await getText(url, deps.http);
+    } catch (e) {
+      // Next month's or next year's page may not exist yet; the current one must.
+      if (pages.length === 0 || !(e instanceof HttpError) || e.status !== 404) throw e;
+      warnings.push(`${url}: not posted yet (404)`);
+      continue;
+    }
+    pages.push({ url, html });
+    docs.push(...parseIndex(html, url, cfg).docs.filter((d) => byNoticePdf || inWindow(d, window)));
+  }
   if (cfg.follow_notice_page) {
     const followed: DiscoveredDoc[] = [];
     for (const d of docs) {
       const page = await getText(d.url, deps.http);
       pages.push({ url: d.url, html: page });
       const pdf = firstPdfLink(page, d.url);
-      if (pdf) followed.push({ ...d, url: pdf, filename: lastSegment(pdf), version: versionSuffix(lastSegment(pdf)) });
+      if (pdf && byNoticePdf) {
+        const filename = lastSegment(pdf);
+        const parsed = parseDocDate(filename, cfg.date_range);
+        if (!parsed?.day_known) warnings.push(`no full date in "${filename}"; skipped: ${d.url}`);
+        else {
+          const doc = { ...d, url: pdf, filename, date: parsed.date, day_known: true, version: versionSuffix(filename) };
+          if (inWindow(doc, window)) followed.push(doc);
+        }
+      } else if (pdf) followed.push({ ...d, url: pdf, filename: lastSegment(pdf), version: versionSuffix(lastSegment(pdf)) });
       else warnings.push(`notice page has no PDF link: ${d.url}`);
     }
     docs = followed;

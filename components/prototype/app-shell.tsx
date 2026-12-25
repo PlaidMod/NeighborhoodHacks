@@ -204,7 +204,7 @@ function TopBar({ navToggle }: { navToggle?: { open: boolean; toggle: () => void
   const who = account?.name || profile.name
   const savedAddress = hasSavedAddress(profile)
   const initials = who ? who.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase() : "ME"
-  const place = jurisdiction.zip ? `${jurisdiction.area} · ${jurisdiction.zip}` : t("account.governments", { count: bodies.length })
+  const place = jurisdiction.zip ? `${jurisdiction.area} · ${jurisdiction.zip}` : t("account.governments", { count: bodies.filter((b) => !b.regional).length })
 
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

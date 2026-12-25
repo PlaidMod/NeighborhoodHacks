@@ -35,6 +35,8 @@ export type WeeklyBody = {
   category?: string
   /** `bodies.description_en`, the one-line description. */
   description?: string | null
+  /** `bodies.elected_or_appointed`: how the board is chosen, in one line. */
+  elected_or_appointed?: string | null
 }
 
 /** The database is used only when every key it needs is set. */
@@ -61,7 +63,7 @@ export async function resolveBodies(token: string | null | undefined): Promise<B
   const ids = verifyBodiesToken(token)
   if (!ids) return { mode: 'db', bodies: null, reason: 'bad_token' }
   const [{ data, error }, sources] = await Promise.all([
-    db().from('bodies').select('id, name, type, sms_eligible, meeting_info_url, category, description_en').in('id', ids),
+    db().from('bodies').select('id, name, type, sms_eligible, meeting_info_url, category, description_en, elected_or_appointed').in('id', ids),
     db().from('sources').select('body_id, config'),
   ])
   if (error) throw error
@@ -78,6 +80,7 @@ export async function resolveBodies(token: string | null | undefined): Promise<B
       meeting_info_url: b.meeting_info_url,
       category: b.category,
       description: b.description_en,
+      elected_or_appointed: b.elected_or_appointed,
     })),
   }
 }

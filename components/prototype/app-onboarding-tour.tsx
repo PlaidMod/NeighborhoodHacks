@@ -24,56 +24,73 @@ type TourState = { step: number }
 type Rect = { top: number; right: number; bottom: number; left: number; radius: number }
 const STORAGE_KEY = "showup.app-onboarding-tour.v1"
 
+// Progress lives in session storage, so it survives a reload. The page reads it as an outside store
+// through this copy, which also keeps the tour going when session storage can't be written.
+let current: TourState | null = null
+const listeners = new Set<() => void>()
+
+function publish(next: TourState | null) {
+  current = next
+  listeners.forEach((listener) => listener())
+}
+
+function saveTour(next: TourState | null) {
+  try {
+    if (next) window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+    else window.sessionStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Keep the tour usable when session storage is unavailable.
+  }
+  publish(next)
+}
+
+function readSavedTour(): TourState | null {
+  try {
+    const value = window.sessionStorage.getItem(STORAGE_KEY)
+    if (value) {
+      const parsed = JSON.parse(value) as Partial<TourState>
+      if (validStep(parsed.step)) return { step: parsed.step }
+    }
+  } catch {
+    // Start a fresh tour when stored progress is unavailable or invalid.
+  }
+  return null
+}
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener)
+  return () => void listeners.delete(listener)
+}
+
 export function AppOnboardingTour() {
   const t = useTranslations("AppOnboardingTour")
   const pathname = usePathname()
   const router = useRouter()
-  const [tour, setTour] = React.useState<TourState | null>(null)
+  const tour = React.useSyncExternalStore(subscribe, () => current, () => null)
   const [viewport, setViewport] = React.useState({ width: 0, height: 0 })
-  const [targetRect, setTargetRect] = React.useState<Rect | null>(null)
+  // A measurement counts only for the step and page it was taken on, so an old spotlight never shows on a new step.
+  const [measured, setMeasured] = React.useState<{ tour: TourState; pathname: string; rect: Rect | null } | null>(null)
+  const targetRect = measured && measured.tour === tour && measured.pathname === pathname ? measured.rect : null
   const nextRef = React.useRef<HTMLButtonElement>(null)
 
   React.useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     if (params.get("onboarding") === "1") {
       const requestedStep = Number(params.get("step"))
-      const saved: TourState = { step: validStep(requestedStep) ? requestedStep : 1 }
-      try {
-        window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
-      } catch {
-        // The tour can still run for this visit if session storage is unavailable.
-      }
-      setTour(saved)
+      saveTour({ step: validStep(requestedStep) ? requestedStep : 1 })
       router.replace(pathname, { scroll: false })
       return
     }
-
-    try {
-      const value = window.sessionStorage.getItem(STORAGE_KEY)
-      if (value) {
-        const parsed = JSON.parse(value) as Partial<TourState>
-        if (validStep(parsed.step)) {
-          setTour({ step: parsed.step })
-          return
-        }
-      }
-    } catch {
-      // Start a fresh tour when stored progress is unavailable or invalid.
-    }
-    setTour(null)
+    publish(readSavedTour())
   }, [pathname, router])
 
   React.useEffect(() => {
-    if (!tour) {
-      setTargetRect(null)
-      return
-    }
-    setTargetRect(null)
+    if (!tour) return
     const measure = () => {
       setViewport({ width: window.innerWidth, height: window.innerHeight })
       const target = document.querySelector<HTMLElement>(`[data-onboarding="${stepAt(tour.step).target}"]`)
       if (!target) {
-        setTargetRect(null)
+        setMeasured({ tour, pathname, rect: null })
         return
       }
       const r = target.getBoundingClientRect()
@@ -82,7 +99,7 @@ export function AppOnboardingTour() {
       const radius = radiusValue.endsWith("%")
         ? Math.min(r.width, r.height) * parsedRadius / 100
         : parsedRadius
-      setTargetRect({ top: r.top, right: r.right, bottom: r.bottom, left: r.left, radius })
+      setMeasured({ tour, pathname, rect: { top: r.top, right: r.right, bottom: r.bottom, left: r.left, radius } })
     }
     const target = document.querySelector<HTMLElement>(`[data-onboarding="${stepAt(tour.step).target}"]`)
     target?.scrollIntoView({ behavior: "smooth", block: "center" })
@@ -108,15 +125,6 @@ export function AppOnboardingTour() {
 
   if (!tour) return null
 
-  const saveTour = (next: TourState | null) => {
-    try {
-      if (next) window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next))
-      else window.sessionStorage.removeItem(STORAGE_KEY)
-    } catch {
-      // Keep the tour usable when session storage is unavailable.
-    }
-    setTour(next)
-  }
   const goToStep = (step: number) => {
     saveTour({ step })
     if (stepAt(step).page !== pathname) router.push(stepAt(step).page)

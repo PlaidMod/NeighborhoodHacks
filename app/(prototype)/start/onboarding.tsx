@@ -13,15 +13,17 @@ import {
   Vote,
   type LucideIcon,
 } from "lucide-react"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import * as React from "react"
 import { AddressForm } from "@/components/prototype/address-form"
 import { BodyIcon, Logo } from "@/components/prototype/civic"
 import { Button } from "@/components/ui/button"
-import { KIND_LABEL, bodiesFor } from "@/lib/prototype/bodies"
+import type { LookupErrorCode, LookupResponse } from "@/lib/contracts/lookup"
+import { requestLookup } from "@/lib/flow/requestLookup"
+import { KIND_LABEL } from "@/lib/prototype/bodies"
+import { closestFirst, fromLookupBody } from "@/lib/prototype/live"
 import type { Persona } from "@/lib/prototype/types"
-import { findJurisdiction } from "@/lib/prototype/zips"
 import { PERSONAS } from "@/lib/prototype/format"
 import { useProfile } from "@/lib/prototype/profile"
 import { cn } from "@/lib/utils"
@@ -34,21 +36,41 @@ const PERSONA_ICON: Record<Persona, LucideIcon> = {
   voter: Vote,
 }
 
+/** /app/use remembers the token (body IDs only) and opens the dashboard on the reader's real governments. */
+function dashboardHref(token: string, onboarding: boolean) {
+  // Same as /results: the dashboard tour counts its steps from 1.
+  return `/app/use?t=${encodeURIComponent(token)}${onboarding ? "&onboarding=1&step=1" : ""}`
+}
+
 export function Onboarding() {
-  const params = useSearchParams()
   const router = useRouter()
   const t = useTranslations("Onboarding")
+  const tResults = useTranslations("Results")
   const { save } = useProfile()
-  const initial = params.get("a") ?? ""
-  const [address, setAddress] = React.useState(initial)
-  const [step, setStep] = React.useState(initial && findJurisdiction(initial) ? 1 : 0)
+  const [address, setAddress] = React.useState("")
+  const [step, setStep] = React.useState(0)
+  // The real lookup (/api/lookup): any Harris County address, not the demo ZIP table.
+  const [lookup, setLookup] = React.useState<LookupResponse | null>(null)
+  const [pending, setPending] = React.useState(false)
+  const [lookupError, setLookupError] = React.useState<LookupErrorCode | null>(null)
+  const lastRequest = React.useRef(0)
   const [personas, setPersonas] = React.useState<Persona[]>([])
   const [age, setAge] = React.useState<number | undefined>()
   const [name, setName] = React.useState("")
   const [touched, setTouched] = React.useState(false)
+  const mainRef = React.useRef<HTMLElement>(null)
+  const shownStep = React.useRef(step)
 
-  const j = address ? findJurisdiction(address) : null
-  const bodies = j ? bodiesFor(j) : []
+  // On a step change, move focus to the new step's heading so keyboard and screen-reader users
+  // start at the top of it instead of on <body>. Not on first load.
+  React.useEffect(() => {
+    if (shownStep.current === step) return
+    shownStep.current = step
+    mainRef.current?.querySelector<HTMLElement>("h1")?.focus()
+  }, [step])
+
+  const area = t("county")
+  const bodies = lookup ? closestFirst(lookup.bodies.map((b) => ({ ...fromLookupBody(b), lookup: b }))) : []
   const needsAge = personas.includes("student") || personas.includes("voter")
   const steps = [t("steps.address"), t("steps.aboutYou"), t("steps.ageAndName"), t("steps.stack")]
 
@@ -56,20 +78,41 @@ export function Onboarding() {
     setPersonas((cur) => (cur.includes(p) ? cur.filter((x) => x !== p) : [...cur, p]))
   }
 
+  async function find(a: string) {
+    const id = ++lastRequest.current
+    setAddress(a)
+    setPending(true)
+    setLookupError(null)
+    const result = await requestLookup(a)
+    // A newer submit wins over a slow older answer.
+    if (id !== lastRequest.current) return
+    setPending(false)
+    if (!result.ok) {
+      setLookup(null)
+      setLookupError(result.code)
+      return
+    }
+    setLookup(result.data)
+    setStep(1)
+  }
+
+  // A route handler that sets a cookie and redirects, so a full navigation, not router.push.
   function finish() {
-    if (!j) return
+    if (!lookup) return
     save({
       name: name.trim() || "Neighbor",
       address,
-      zip: j.zip,
+      // The last five-digit group: a house number like 10707 can come first.
+      zip: [...address.matchAll(/\b(\d{5})(?:-\d{4})?\b/g)].at(-1)?.[1] ?? "",
       personas,
       age,
     })
-    router.push("/app")
+    window.location.assign(dashboardHref(lookup.bodies_token, true))
   }
 
   function skip() {
-    router.push("/app")
+    if (lookup) window.location.assign(dashboardHref(lookup.bodies_token, false))
+    else router.push("/app")
   }
 
   function advance() {
@@ -110,7 +153,7 @@ export function Onboarding() {
         </aside>
 
         {/* Step content */}
-        <main id="main-content" className="flex min-h-[640px] flex-col p-6 md:p-12">
+        <main ref={mainRef} id="main-content" className="flex min-h-[640px] flex-col p-6 md:p-12">
           {step > 0 && (
             <button
               onClick={() => setStep((s) => s - 1)}
@@ -123,28 +166,22 @@ export function Onboarding() {
           {step === 0 && (
             <div key="s0" className="rise my-auto max-w-xl">
               <p className="text-sm font-bold text-brick">{t("step", { current: 1, total: steps.length })}</p>
-              <h1 className="mt-2 text-4xl font-extrabold tracking-tight md:text-5xl">{t("addressTitle")}</h1>
+              <h1 tabIndex={-1} className="mt-2 text-4xl font-extrabold tracking-tight outline-none md:text-5xl">{t("addressTitle")}</h1>
               <p className="mt-3 text-muted-foreground">{t("addressBody")}</p>
               <div className="mt-8">
-                <AddressForm
-                  initial={address}
-                  onResolved={(a) => {
-                    setAddress(a)
-                    setStep(1)
-                  }}
-                />
+                <AddressForm initial={address} onSubmit={find} pending={pending} lookupError={lookupError} />
               </div>
             </div>
           )}
 
-          {step === 1 && j && (
+          {step === 1 && lookup && (
             <div key="s1" className="rise max-w-2xl">
               <p className="text-sm font-bold text-brick">{t("step", { current: 2, total: steps.length })}</p>
-              <h1 className="mt-2 text-4xl font-extrabold tracking-tight md:text-5xl">{t("aboutTitle")}</h1>
+              <h1 tabIndex={-1} className="mt-2 text-4xl font-extrabold tracking-tight outline-none md:text-5xl">{t("aboutTitle")}</h1>
               <p className="mt-3 text-muted-foreground">{t("aboutBody")}</p>
               <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold ring-1 ring-border">
                 <MapPin className="size-3.5 text-brick" />
-                {j.area} · {j.zip}
+                {area}
               </p>
 
               <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -194,10 +231,10 @@ export function Onboarding() {
             </div>
           )}
 
-          {step === 2 && j && (
+          {step === 2 && lookup && (
             <div key="s2" className="rise my-auto max-w-xl">
               <p className="text-sm font-bold text-brick">{t("step", { current: 3, total: steps.length })}</p>
-              <h1 className="mt-2 text-4xl font-extrabold tracking-tight md:text-5xl">{t("detailsTitle")}</h1>
+              <h1 tabIndex={-1} className="mt-2 text-4xl font-extrabold tracking-tight outline-none md:text-5xl">{t("detailsTitle")}</h1>
               <p className="mt-3 text-muted-foreground">{t("detailsBody")}</p>
 
               {needsAge && (
@@ -241,13 +278,16 @@ export function Onboarding() {
             </div>
           )}
 
-          {step === 3 && j && (
-            <div key="s2" className="rise max-w-3xl">
+          {step === 3 && lookup && (
+            <div key="s3" className="rise max-w-3xl">
               <p className="text-sm font-bold text-brick">{t("step", { current: 4, total: steps.length })}</p>
-              <h1 className="mt-2 text-4xl font-extrabold tracking-tight md:text-5xl">
-                {t("stackTitle", { count: bodies.length, area: j.area })}
+              <h1 tabIndex={-1} className="mt-2 text-4xl font-extrabold tracking-tight outline-none md:text-5xl">
+                {t("stackTitle", { count: bodies.length, area })}
               </h1>
               <p className="mt-3 text-muted-foreground">{t("stackBody")}</p>
+              {lookup.match === "census" && (
+                <p className="mt-4 rounded-2xl bg-white p-4 text-sm text-ink ring-1 ring-border">{tResults("censusNote")}</p>
+              )}
               <ul className="mt-8 grid gap-2.5">
                 {bodies.map((b, i) => (
                   <li
@@ -257,13 +297,20 @@ export function Onboarding() {
                   >
                     <BodyIcon kind={b.kind} id={b.id} />
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-x-2">
-                        <p className="font-bold">{b.name}</p>
-                        {b.yourSeat && (
-                          <span className="text-xs font-semibold text-denim">{b.yourSeat}</span>
-                        )}
-                      </div>
-                      <p className="mt-0.5 text-sm text-muted-foreground">{b.tagline}</p>
+                      <p className="font-bold">{b.name}</p>
+                      {b.tagline && <p className="mt-0.5 text-sm text-muted-foreground">{b.tagline}</p>}
+                      {/* Same evidence labels as /results: confirmed by the tax record, or not yet. */}
+                      <p className={cn("mt-1 text-xs", b.lookup.verified ? "text-emerald-700" : "text-amber-800")}>
+                        {b.lookup.verified
+                          ? tResults("verified")
+                          : b.lookup.map_match === "near"
+                            ? tResults("mayBeIn")
+                            : b.lookup.map_match === "inside"
+                              ? tResults("fromMap")
+                              : lookup.match === "census"
+                                ? tResults("fromCensus")
+                                : tResults("unverified")}
+                      </p>
                     </div>
                     <span className="hidden shrink-0 text-xs font-semibold text-muted-foreground sm:block">
                       {KIND_LABEL[b.kind]}

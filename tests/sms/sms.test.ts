@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { canAlert, canText, normalizeUsPhone, textBlock } from "@/lib/sms/eligibility"
 import { MAX_SMS_CHARS, deadlineText, itemAlertText, reminderText } from "@/lib/sms/message"
 import { inSendingHours, nextSendTime } from "@/lib/sms/quietHours"
-import { buildTimeBasedAlerts, dueAlerts, enqueueItemAlerts } from "@/lib/sms/schedule"
+import { buildTimeBasedAlerts, deadlineAt, dueAlerts, enqueueItemAlerts } from "@/lib/sms/schedule"
 import { inboundIntent, twilioClient, validTwilioSignature } from "@/lib/sms/twilio"
 import { alertKey, type AlertUser } from "@/lib/sms/types"
 
@@ -102,7 +102,7 @@ describe("message text", () => {
 
   it("keeps every reminder's exact wording (shared with browser notifications)", () => {
     const a = { body: "City Council", title: "Public hearing on water rates.", at: "2026-10-19T15:00:00-05:00", link: "https://s.example/2" }
-    const hcad = { ...a, body: "HCAD", title: "" }
+    const hcad = { ...a, body: "HCAD", title: "", at: deadlineAt("2027-05-15") }
     expect(reminderText("registration_opens", a, "en")).toBe(
       'City Council: Registration to speak on "Public hearing on water rates" opens today (Mon, Oct 19, 3:00 PM). Speak up: https://s.example/2 Reply STOP to opt out.',
     )
@@ -116,10 +116,10 @@ describe("message text", () => {
       'City Council: La inscripción para hablar sobre "Public hearing on water rates" cierra el lun 19 de oct, 3:00 p.m. Participa: https://s.example/2 Responde STOP para cancelar.',
     )
     expect(reminderText("protest_deadline", hcad, "en")).toBe(
-      "HCAD: Your deadline to protest your home's appraised value is Mon, Oct 19, 3:00 PM. https://s.example/2 Reply STOP to opt out.",
+      "HCAD: The deadline to protest your home's appraised value is Sat, May 15, or 30 days after HCAD mailed your notice, whichever is later. Check the date on your notice. https://s.example/2 Reply STOP to opt out.",
     )
     expect(reminderText("protest_deadline", hcad, "es")).toBe(
-      "HCAD: Tu fecha límite para protestar el valor de tasación de tu casa es el lun 19 de oct, 3:00 p.m. https://s.example/2 Responde STOP para cancelar.",
+      "HCAD: La fecha límite para protestar el valor de tasación de tu casa es el sáb 15 de may o 30 días después de que HCAD envió tu aviso por correo, lo que ocurra más tarde. Revisa la fecha de tu aviso. https://s.example/2 Responde STOP para cancelar.",
     )
   })
 })
@@ -174,6 +174,10 @@ describe("alert scheduling", () => {
     expect(r).toEqual([
       { user_id: "u1", item_id: null, rule: "protest_deadline", scheduled_for: ct("2027-05-08T09:00:00").toISOString() },
     ])
+  })
+
+  it("keeps a plain-date deadline on its own Central day (the server runs in UTC)", () => {
+    expect(deadlineAt("2027-05-15")).toBe("2027-05-15T23:59:59.999-05:00")
   })
 
   it("queues for browser-notification followers too, but not under-18s without a parent's OK", () => {

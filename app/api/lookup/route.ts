@@ -1,6 +1,6 @@
 import { validateAddress } from '@/lib/address'
 import { LOOKUP_ERROR_STATUS, type LookupBody, type LookupErrorCode, type LookupResponse } from '@/lib/contracts/lookup'
-import { rpcRows, selectRows } from '@/lib/db/raw'
+import { DatabaseQueryError, rpcRows, selectRows } from '@/lib/db/raw'
 import { demoCached, lookupDemoKey } from '@/lib/demo'
 import { getEnv, getOptionalEnv, isDemoMode, isDemoRecord } from '@/lib/env'
 import { CensusUnavailableError, geocodeCensus, type CensusMatch } from '@/lib/lookup/census'
@@ -77,13 +77,44 @@ function resolveSharedAddress(rows: readonly ParcelRow[], trackedCodes: Readonly
   return { ...first, jurisdiction_codes: shared }
 }
 
+/**
+ * RPCs from migration 20261028210000 (district packing), which may not be applied yet. While one
+ * doesn't exist, that counts as "no answer" (null), so the lookup keeps working on the older
+ * functions (countywide-address plan, Phase A). Any other failure, such as a timeout, is thrown:
+ * hiding it would leave governments out of the answer. Remove this when that migration is applied
+ * everywhere and the legacy HCAD tables are dropped (Phase B6).
+ */
+const MISSING_FUNCTION_CODES = new Set(['PGRST202', '42883'])
+async function pendingRpcRows<T>(name: string, args: Record<string, unknown>): Promise<T[] | null> {
+  try {
+    return await rpcRows<T>(name, args)
+  } catch (cause) {
+    if (cause instanceof DatabaseQueryError && cause.code !== null && MISSING_FUNCTION_CODES.has(cause.code)) return null
+    throw cause
+  }
+}
+
+/** Boundaries near the point. They only add "may be in" bodies, so a failure is logged and the lookup goes on without them. */
+async function nearBoundaries(longitude: number, latitude: number): Promise<{ body_id: string; inside: boolean }[]> {
+  try {
+    return (await pendingRpcRows<{ body_id: string; inside: boolean }>('lookup_boundary_near', { p_longitude: longitude, p_latitude: latitude, p_meters: NEAR_EDGE_METERS })) ?? []
+  } catch (cause) {
+    // Never the address, the point or the error's own text, which can quote them.
+    console.error(`lookup_boundary_near failed (code ${cause instanceof DatabaseQueryError ? (cause.code ?? 'none') : 'none'})`)
+    return []
+  }
+}
+
 async function matchParcel(addresses: readonly string[], trackedCodes: ReadonlySet<string>): Promise<ParcelRow | null> {
+  let packedAvailable = true
   for (const address of addresses) {
     const normalized = normalizeHcadAddress(address)
     if (!normalized) continue
     // The packed tables (district-coverage plan §2.1) first; the old per-account tables until they're dropped.
-    const packed = await rpcRows<ParcelRow>('lookup_hcad_packed', { p_site_address_norm: normalized })
-    const found = packed.length ? packed : await rpcRows<ParcelRow>('lookup_hcad_parcel', { p_site_address_norm: normalized })
+    // A missing packed RPC is skipped for the rest of the request; any other failure fails the lookup.
+    const packed = packedAvailable ? await pendingRpcRows<ParcelRow>('lookup_hcad_packed', { p_site_address_norm: normalized }) : null
+    if (packed === null) packedAvailable = false
+    const found = packed?.length ? packed : await rpcRows<ParcelRow>('lookup_hcad_parcel', { p_site_address_norm: normalized })
     const resolved = resolveSharedAddress(found, trackedCodes)
     if (resolved) return resolved
   }
@@ -99,7 +130,9 @@ const COUNTYWIDE_BODY_IDS = ['commissioners_court', 'flood_control', 'port_houst
  * it, is listed as "may be in".
  */
 const NEAR_EDGE_METERS = 50
-const MAP_FALLBACK_TYPES = new Set(['mud', 'water_authority', 'school_board'])
+// Water authorities aren't here: their boundary is the authority (tech plan §5), so a point outside it isn't in one,
+// and "check your tax bill" can't settle it, since they charge no property tax.
+const MAP_FALLBACK_TYPES = new Set(['mud', 'school_board'])
 
 const CATALOG_COLUMNS = 'id,name,type,category,elected_or_appointed,description_en,meeting_info_url,impact_rank,operator_name'
 
@@ -172,8 +205,9 @@ async function buildPayload(address: string): Promise<LookupPayload> {
   // HCAD appraises property countywide and is not normally a parcel tax code.
   const hcadIds = parcel ? [...new Set(['hcad', ...bodyForCode.values()])] : []
   const gisIds = [...new Set(gisRows.map((row) => row.body_id))]
+  // Without the near-boundary function (migration pending), no body is listed as "may be in".
   const nearRows = hasPoint && match === 'census'
-    ? await rpcRows<{ body_id: string; inside: boolean }>('lookup_boundary_near', { p_longitude: longitude, p_latitude: latitude, p_meters: NEAR_EDGE_METERS })
+    ? await nearBoundaries(longitude, latitude)
     : []
   const nearIds = [...new Set(nearRows.filter((row) => !row.inside && !gisIds.includes(row.body_id)).map((row) => row.body_id))]
   const censusBodies = census

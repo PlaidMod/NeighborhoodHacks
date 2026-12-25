@@ -16,7 +16,7 @@ export async function GET(req: Request) {
   const items = await loadItems(resolved.mode, resolved.bodies)
   const edition = buildWeekly({
     items,
-    bodies: resolved.bodies.map((b) => ({ body_id: b.body_id, body_name: b.body_name })),
+    bodies: resolved.bodies.map((b) => ({ body_id: b.body_id, body_name: b.body_name, category: b.category })),
     stakes,
     now: new Date(),
     lang,

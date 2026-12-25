@@ -92,7 +92,7 @@ export type RunMode =
       known?: { meetings: Meeting[]; items: Item[] };
     };
 
-export const AdapterKindSchema = z.enum(['legistar', 'boardbook', 'primegov', 'llm_extract', 'manual', 'diligent', 'boarddocs', 'utilitytaxservice']);
+export const AdapterKindSchema = z.enum(['legistar', 'boardbook', 'primegov', 'llm_extract', 'manual', 'diligent', 'boarddocs', 'utilitytaxservice', 'wp_document_library', 'duda_collection']);
 export type AdapterKind = z.infer<typeof AdapterKindSchema>;
 
 // §5.2 source registry entry. `config` is adapter-specific and validated by each adapter.
@@ -109,7 +109,9 @@ export interface Adapter {
     source: SourceConfig,
     mode: RunMode,
     window: { from: Date; to: Date },
-    prev?: { documentHashes: Record<string, string> },
+    // itemMeetings: document URL -> external_id of the meeting its live items are stored under.
+    // meetings: the source's stored meetings, so a listing change can be applied without reading the agenda again.
+    prev?: { documentHashes: Record<string, string>; itemMeetings?: Record<string, string>; meetings?: Meeting[] },
   ): Promise<AdapterResult>;
 }
 

@@ -19,7 +19,10 @@ import { toChicagoIso } from '@/lib/ingest/normalize';
 //     Format, Html, Id, LastModified }] }. Type 1 = agenda, 2 = minutes. The public agenda is the
 //     HTML document; its text comes inline in Html. The agenda PDF is not public.
 
-export const DiligentConfigSchema = z.object({ portal: z.string().regex(/^[a-z0-9-]+$/) }).loose();
+// `portal` is the subdomain ("humbleisd" -> humbleisd.diligent.community) or, for portals on another
+// Diligent domain, the full host ("springfd.community.diligentoneplatform.com", used by hc_esd_7; its
+// older springfd.community.highbond.com address redirects there, checked 2026-12-22).
+export const DiligentConfigSchema = z.object({ portal: z.string().regex(/^[a-z0-9-]+(?:\.community\.(?:highbond|diligentoneplatform)\.com)?$/) }).loose();
 
 export type DiligentDeps = {
   http?: HttpOptions;
@@ -29,7 +32,7 @@ export type DiligentDeps = {
   models?: GeminiModels;
 };
 
-export const portalBase = (portal: string) => `https://${portal}.diligent.community`;
+export const portalBase = (portal: string) => (portal.includes('.') ? `https://${portal}` : `https://${portal}.diligent.community`);
 
 export type ListedMeeting = { id: string; name: string; date: string };
 

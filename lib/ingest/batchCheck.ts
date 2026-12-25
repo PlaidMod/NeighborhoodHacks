@@ -1,7 +1,7 @@
 import { schoolBoardId } from '@/lib/lookup/standIn';
 import type { CatalogBody, JurisdictionMapping } from './catalog';
 import { bodiesWithAgendaSource, type SourceCoverageRow } from './coverage';
-import { CENSUS_SCHOOL_NAMES, LAYER_NAME_FIXES, schoolCode, waterDistrict, type Batch } from './districtCatalog';
+import { CENSUS_SCHOOL_NAMES, LAYER_NAME_FIXES, esdDistrict, schoolCode, waterDistrict, type Batch } from './districtCatalog';
 
 // Pure part of scripts/check-district-batch.ts (district coverage plan 0.9): runs the §4
 // checklist for one batch and says pass or fail for each district. Database facts are passed
@@ -45,6 +45,7 @@ export function batchTargets(batch: Batch, hcad: Readonly<Record<string, string>
       const census = CENSUS_SCHOOL_NAMES[entry.name];
       return { label: entry.name, bodyId: census ? schoolBoardId(census) : '(no Census name)', code: schoolCode(entry.name, hcad) };
     }
+    if (batch.id.startsWith('E')) return { label: `${entry.code} ${entry.name}`, bodyId: esdDistrict(entry.name).id, code: entry.code };
     return { label: `${entry.code} ${entry.name}`, bodyId: waterDistrict(LAYER_NAME_FIXES[entry.code] ?? entry.name).id, code: entry.code };
   });
 }
